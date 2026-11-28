@@ -1,124 +1,167 @@
 """
 CairoGo — Missing Values Cleaning Module
-Phase 1: Data Cleaning Pipeline
-Author: Rawda Raafat (Person D - ID: 20231067)
+Phase 1.3: Shared Data Cleaning Pipeline
+Author: Rahma Bahgat (Person B — ID: 20231056)
 
-This module handles missing values across all tables according to the team's
-agreed Phase 1 Missingness Analysis findings:
-- weather: Informative missingness (MNAR, +4.06% failure rate). Imputed with 'missing' category
-  and creates an indicator 'weather_was_missing'.
-- driver rating_avg: Informative missingness (MNAR, +5.04% failure rate). Imputed with training set median
-  and creates an indicator 'rating_avg_was_missing'.
-- Leakage columns (actual_trip_time_min, cancel_reason, driver_arrival_min, support_ticket_flag):
-  Flagged as post-request leakage and protected from erroneous imputation.
-- Strict train-only fitting: Fit on training data (trips.csv), transform on validation/holdout.
+MNAR Findings from Phase 1 Audit (TASK2_MISSINGNESS_REPORT.md):
+- weather: 1,279 missing (4.53%), MNAR, failure rate +4.06% when missing
+  → fill NaN with 'missing' category + add weather_missing indicator (0/1)
+- rating_avg: 264 drivers (3,103 trips, 10.99%), MNAR, failure rate +5.04%
+  → fill NaN with median + add rating_avg_missing indicator (0/1)
+  (only applied if column present — requires driver join upstream)
+- cancel_reason / actual_trip_time_min / driver_arrival_min:
+  structurally missing (post-event columns); not imputed, not flagged here.
+
+API (function-based, matches team guide):
+  flag_missing(df)                        -> df with {col}_missing indicators
+  impute_missing(df)                      -> df with NaNs filled
+  verify_missing(df, expected_zero_cols)  -> None (raises AssertionError if nulls remain)
 """
 
-from typing import Dict, Any, Optional
 import pandas as pd
 import numpy as np
 
+# ---------------------------------------------------------------------------
+# Constants — imputation strategy per column
+# ---------------------------------------------------------------------------
 
-class MissingValuesHandler:
+# Categorical columns filled with a fixed constant (not mode)
+CATEGORICAL_CONSTANT_FILL: dict[str, str] = {
+    "weather": "missing",
+}
+
+# Columns that are *structurally* missing (post-event / target-related):
+# we do NOT flag or impute them so they don't pollute the feature space.
+STRUCTURAL_MISSING_COLS: set[str] = {
+    "cancel_reason",
+    "actual_trip_time_min",
+    "driver_arrival_min",
+}
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+
+def flag_missing(df: pd.DataFrame) -> pd.DataFrame:
+    """Add a {col}_missing indicator column (int 1/0) for every column that
+    has at least one null, **excluding** structurally-missing columns.
+
+    The original column values are not modified.
+    The input DataFrame is not mutated — a copy is returned.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Working copy of the trips DataFrame (df_clean).
+
+    Returns
+    -------
+    pd.DataFrame
+        DataFrame with new indicator columns appended.
     """
-    Fits imputation parameters on the training dataset and applies
-    reproducible missingness handling across training, validation, and holdout datasets.
+    out = df.copy()
+    for col in df.columns:
+        if col in STRUCTURAL_MISSING_COLS:
+            continue
+        if df[col].isna().any():
+            out[f"{col}_missing"] = df[col].isna().astype(int)
+    return out
+
+
+def impute_missing(df: pd.DataFrame) -> pd.DataFrame:
+    """Fill NaN values using the agreed strategy per column type:
+
+    - Columns in CATEGORICAL_CONSTANT_FILL  → constant string fill
+      (e.g. weather → 'missing')
+    - rating_avg (numeric, MNAR)            → column median
+    - Other numeric columns                 → column median
+    - Other categorical/object columns      → column mode (first mode if tie)
+    - STRUCTURAL_MISSING_COLS               → skipped (left as-is)
+
+    The input DataFrame is not mutated — a copy is returned.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        DataFrame after flag_missing has been applied.
+
+    Returns
+    -------
+    pd.DataFrame
+        DataFrame with NaNs filled (structural columns unchanged).
     """
+    out = df.copy()
 
-    def __init__(self):
-        self.fitted_: bool = False
-        self.stats_: Dict[str, Any] = {}
+    for col in out.columns:
+        # Skip indicator columns we just added
+        if col.endswith("_missing"):
+            continue
+        # Skip structurally-missing columns
+        if col in STRUCTURAL_MISSING_COLS:
+            continue
+        # Nothing to do if no nulls
+        if out[col].isna().sum() == 0:
+            continue
 
-    def fit(self, df: pd.DataFrame) -> "MissingValuesHandler":
-        """
-        Fit imputation parameters strictly on training data.
-        """
-        # 1. Driver rating median from training data
-        if "rating_avg" in df.columns:
-            valid_ratings = df["rating_avg"].dropna()
-            self.stats_["rating_avg_median"] = float(valid_ratings.median()) if len(valid_ratings) > 0 else 4.55
+        # --- Categorical constant fill (e.g. weather) ---
+        if col in CATEGORICAL_CONSTANT_FILL:
+            out[col] = out[col].fillna(CATEGORICAL_CONSTANT_FILL[col])
+
+        # --- Numeric: median imputation ---
+        elif pd.api.types.is_numeric_dtype(out[col]):
+            median_val = out[col].median()
+            out[col] = out[col].fillna(median_val)
+
+        # --- Categorical/object: mode imputation ---
         else:
-            self.stats_["rating_avg_median"] = 4.55
+            mode_series = out[col].mode()
+            if len(mode_series) > 0:
+                out[col] = out[col].fillna(mode_series.iloc[0])
 
-        # 2. General numeric feature medians (in case of future edge cases in holdout)
-        numeric_candidates = ["distance_km", "est_fare", "eta_estimate_min", "surge_multiplier"]
-        for col in numeric_candidates:
-            if col in df.columns:
-                self.stats_[f"{col}_median"] = float(df[col].median())
-
-        self.stats_["weather_fill_value"] = "missing"
-        self.fitted_ = True
-        return self
-
-    def transform(self, df: pd.DataFrame, drop_leakage: bool = False) -> pd.DataFrame:
-        """
-        Apply missing value transformations.
-        
-        Parameters:
-        -----------
-        df : pd.DataFrame
-            The input dataframe (working copy).
-        drop_leakage : bool, default False
-            If True, drops post-decision leakage columns (actual_trip_time_min, cancel_reason,
-            driver_arrival_min, support_ticket_flag) so they cannot leak into features.
-        
-        Returns:
-        --------
-        pd.DataFrame
-            Cleaned dataframe with missing indicators and imputed values.
-        """
-        if not self.fitted_:
-            raise ValueError("MissingValuesHandler must be fitted on training data before calling transform()!")
-
-        df_out = df.copy()
-
-        # 1. Handle weather missingness (Categorical — Informative MNAR)
-        if "weather" in df_out.columns:
-            # Indicator flag: 1 if missing, 0 if present
-            df_out["weather_was_missing"] = df_out["weather"].isna().astype(int)
-            # Impute NaN as explicit category 'missing'
-            df_out["weather"] = df_out["weather"].fillna(self.stats_["weather_fill_value"])
-
-        # 2. Handle driver rating_avg missingness (Numerical — Informative MNAR)
-        if "rating_avg" in df_out.columns:
-            # Indicator flag: 1 if missing, 0 if present
-            df_out["rating_avg_was_missing"] = df_out["rating_avg"].isna().astype(int)
-            # Impute NaN with training set median
-            df_out["rating_avg"] = df_out["rating_avg"].fillna(self.stats_["rating_avg_median"])
-
-        # 3. Handle any other at-request numeric columns (safety fallback for holdout data)
-        numeric_features = ["distance_km", "est_fare", "eta_estimate_min", "surge_multiplier"]
-        for col in numeric_features:
-            if col in df_out.columns and df_out[col].isna().sum() > 0:
-                df_out[f"{col}_was_missing"] = df_out[col].isna().astype(int)
-                median_val = self.stats_.get(f"{col}_median", df_out[col].median())
-                df_out[col] = df_out[col].fillna(median_val)
-
-        # 4. Handle target leakage columns (if requested)
-        leakage_cols = ["actual_trip_time_min", "cancel_reason", "driver_arrival_min", "support_ticket_flag"]
-        if drop_leakage:
-            existing_leakage = [c for c in leakage_cols if c in df_out.columns]
-            df_out = df_out.drop(columns=existing_leakage)
-
-        return df_out
-
-    def fit_transform(self, df: pd.DataFrame, drop_leakage: bool = False) -> pd.DataFrame:
-        """Fit on df and return transformed df."""
-        return self.fit(df).transform(df, drop_leakage=drop_leakage)
+    return out
 
 
-def clean_missing_values(df: pd.DataFrame, 
-                         train_df: Optional[pd.DataFrame] = None, 
-                         drop_leakage: bool = False) -> pd.DataFrame:
+def verify_missing(
+    df: pd.DataFrame,
+    expected_zero_cols: list[str] | None = None,
+) -> None:
+    """Assert that required columns have no remaining null values.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        DataFrame after imputation.
+    expected_zero_cols : list[str] | None
+        Explicit list of columns to check.
+        If None, all non-indicator, non-structural columns are checked.
+
+    Raises
+    ------
+    AssertionError
+        If any checked column still contains nulls, with a detailed message.
     """
-    Convenience functional interface matching the team's data cleaning pipeline.
-    
-    If train_df is provided, statistics are learned from train_df.
-    If train_df is None, statistics are learned directly from df (assuming df is the training set).
-    """
-    handler = MissingValuesHandler()
-    if train_df is not None:
-        handler.fit(train_df)
+    if expected_zero_cols is None:
+        check_cols = [
+            c
+            for c in df.columns
+            if not c.endswith("_missing") and c not in STRUCTURAL_MISSING_COLS
+        ]
     else:
-        handler.fit(df)
-    return handler.transform(df, drop_leakage=drop_leakage)
+        check_cols = list(expected_zero_cols)
+
+    remaining: dict[str, int] = {}
+    for col in check_cols:
+        if col in df.columns:
+            n = int(df[col].isna().sum())
+            if n > 0:
+                remaining[col] = n
+
+    assert len(remaining) == 0, (
+        f"verify_missing FAILED — nulls still present: {remaining}"
+    )
+
+    print(
+        f"✅ verify_missing passed: 0 nulls across {len(check_cols)} checked column(s)."
+    )
