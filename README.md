@@ -97,4 +97,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Project status
 - [x] Phase 0 — Repository, environment setup & dataset inspection
 - [x] Phase 1 — Data understanding and audit
-- [ ] Phase 2 — Feature engineering and model training
+- [x] Phase 2.1 — Feature engineering plan agreed (docs/PHASE2_FEATURE_PLAN.md)
+- [x] Phase 2.2 — Time-based train/val/holdout split strategy defined
+- [x] Phase 2 shared pipeline — notebooks/07_feature_pipeline.ipynb (runs ✅, all 23 features)
+- [ ] Phase 2 models — 08_model_A_logreg / B_hgb / C_knn / D_mlp (pending)
