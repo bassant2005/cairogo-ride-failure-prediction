@@ -17,6 +17,8 @@
 | 2026-11-21 | Notebook naming: 01_data_overview, 02_data_audit, 03_feature_engineering, 04_model_*, 05_model_comparison | notebooks/README.md | Team |
 | 2026-11-24 | Weather missingness handled as distinct category ('missing') | Task 2 Missingness Analysis: missing weather has +4.06% higher failure rate (informative / MNAR) | Team / Person D |
 | 2026-11-24 | Driver rating_avg handled via median imputation + missingness indicator flag (`rating_avg_is_missing`) | Task 2 Missingness Analysis: unrated drivers have +5.04% higher failure rate (informative / MNAR) | Team / Person D |
+| 2026-11-29 | `est_fare` unit shift repair (`/ 100.0`) calibrated on `trips.csv` only (`UnitShiftAndConfounderCleaner`) | Task 1b: starting `2026-08-31` (`recent_labelled.csv` & `holdout_inputs.csv`), `est_fare` switched from EGP to piasters (×100) | Team / Person B |
+| 2026-11-29 | Confounder controls (`hour`, `day_of_week`, `month`, `pickup_zone_type`, `pickup_has_metro`) attached in cleaning pipeline | Task 1d Simpson's Paradox (`global_slope = -0.1856`, `within_slope = +0.5067` by `pickup_zone_type`) & failure-risk confounders | Team / Person B |
 
 ---
 
