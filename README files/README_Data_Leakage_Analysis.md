@@ -31,12 +31,13 @@ Compares the percentage of missing values in each trip column for completed requ
 Large differences can reveal fields whose values are recorded differently depending on the request outcome. This is an initial warning signal, not proof of leakage on its own.
 
 ### 5. Identification of Confirmed Data Leakage Features
-Identifies three fields that contain information unavailable at request creation:
-- `actual_trip_time_min`: The actual trip duration, known only after the trip has progressed or finished.
-- `cancel_reason`: Describes the cancellation/failure outcome.
-- `driver_arrival_min`: The actual driver arrival time, which is not known when the request is first created.
+Identifies four fields that contain post-request information unavailable at request creation (`data_dictionary.md` + `holdout_inputs.csv`):
+- `actual_trip_time_min`: The actual trip duration (`recorded_at = after_completion`), single-feature ROC AUC = `1.0000`.
+- `cancel_reason`: Describes the cancellation/failure outcome (`recorded_at = after_decision`), single-feature ROC AUC = `1.0000`.
+- `driver_arrival_min`: The actual driver arrival time (`recorded_at = after_acceptance`), single-feature ROC AUC = `1.0000`.
+- `support_ticket_flag`: Post-trip support ticket indicator (`recorded_at = after_completion`, absent from `holdout_inputs.csv`), single-feature ROC AUC = `0.6128`.
 
-These columns are recorded in `confirmed_leakage` and must be excluded from model features.
+These 4 columns are recorded in `confirmed_leakage` and must be permanently excluded from model features.
 
 ### 6. Investigation of Suspicious Features
 Investigates `driver_id` and `support_ticket_flag` using counts and failure rates. It then performs supporting checks on driver and customer records, profile attributes, missing values, experience, loyalty tiers, ratings, and zone information.
@@ -77,14 +78,14 @@ Provides rules to carry into the modeling stage:
 ### 12. Final Data Leakage Audit Summary
 Collects the audit decisions into three groups:
 
-**Confirmed leakage – exclude**
-- `actual_trip_time_min`
-- `cancel_reason`
-- `driver_arrival_min`
+**Confirmed leakage – permanently exclude**
+- `actual_trip_time_min` (Single-feature ROC AUC = `1.0000`)
+- `cancel_reason` (Single-feature ROC AUC = `1.0000`)
+- `driver_arrival_min` (Single-feature ROC AUC = `1.0000`)
+- `support_ticket_flag` (`recorded_at = after_completion` in `data_dictionary.md`, absent from `holdout_inputs.csv`, single-feature ROC AUC = `0.6128`)
 
-**Exclude until verified**
-- `support_ticket_flag`: Its failure-rate association is strong, and its creation time must be checked.
-- `driver_id`: The dataset does not provide the assignment timestamp. A driver's join date being earlier than a request does not prove that the driver had already been assigned.
+**Join keys (allowed for merging, not raw predictors)**
+- `customer_id`, `driver_id` (`recorded_at = at_request`, present in `holdout_inputs.csv`)
 
 **Requires historical snapshot verification**
 - `loyalty_tier`

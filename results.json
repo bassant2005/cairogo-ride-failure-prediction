@@ -1,0 +1,53 @@
+{
+  "join": {
+    "unmatched_before": 0.1148,
+    "unmatched_zones": [
+      "Badr City",
+      "Dokki",
+      "New Cairo"
+    ],
+    "fix": "Replaced legacy zone names in pickup_zone and dropoff_zone using legacy_name to zone_name mapping from zones.csv"
+  },
+  "shift": {
+    "field": "est_fare",
+    "day_estimate": "2026-08-31",
+    "detail": {
+      "scale_factor": 100,
+      "description": "est_fare shifted from EGP to piasters (x100) starting 2026-08-31 in recent_labelled.csv and holdout_inputs.csv",
+      "baseline_fare_per_km_median": 9.3294,
+      "shifted_fare_per_km_median": 925.1841
+    }
+  },
+  "confounding": {
+    "global_slope": -0.1856,
+    "within_slope": 0.5067,
+    "confounder": "pickup_zone_type"
+  },
+  "leakage": {
+    "columns_removed": [
+      "actual_trip_time_min",
+      "cancel_reason",
+      "driver_arrival_min",
+      "support_ticket_flag"
+    ],
+    "single_feature_auc": {
+      "actual_trip_time_min": 1.0,
+      "cancel_reason": 1.0,
+      "driver_arrival_min": 1.0,
+      "support_ticket_flag": 0.6128
+    }
+  },
+  "mnar": {
+    "weather_missing_share": 0.0453,
+    "weather_failure_rate_missing": 0.2166,
+    "weather_failure_rate_present": 0.176,
+    "weather_diff": 0.0406,
+    "weather_interpretation": "informative",
+    "driver_rating_missing_share_drivers": 0.176,
+    "driver_rating_missing_share_trips": 0.1099,
+    "driver_rating_failure_rate_missing": 0.2227,
+    "driver_rating_failure_rate_present": 0.1723,
+    "driver_rating_diff": 0.0504,
+    "driver_rating_interpretation": "informative"
+  }
+}

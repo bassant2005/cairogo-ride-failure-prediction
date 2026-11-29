@@ -96,5 +96,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Project status
 - [x] Phase 0 — Repository, environment setup & dataset inspection
-- [ ] Phase 1 — Data understanding and audit
+- [x] Phase 1 — Data understanding and audit
 - [ ] Phase 2 — Feature engineering and model training

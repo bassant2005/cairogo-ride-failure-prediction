@@ -74,11 +74,11 @@
 
 | Step | Status | Branch | Notes |
 |---|---|---|---|
-| Identify all post-request columns (from `data_dictionary.md`) | ⬜ TODO | `phase1/C-leakage` | |
-| Confirm which columns are unavailable at request time | ⬜ TODO | `phase1/C-leakage` | `actual_trip_time_min`, `cancel_reason`, `driver_arrival_min`, `support_ticket_flag` |
-| Compute single-feature AUC for each leaking column | ⬜ TODO | `phase1/C-leakage` | Required for `leakage.single_feature_auc` |
-| Verify no valid request-time feature is mistakenly removed | ⬜ TODO | `phase1/C-leakage` | |
-| Populate `leakage.columns_removed` and `leakage.single_feature_auc` in `results.json` | ⬜ TODO | `phase1/C-leakage` | |
+| Identify all post-request columns (from `data_dictionary.md`) | ✅ Done | `phase1/C-leakage` | All 4 post-request columns identified |
+| Confirm which columns are unavailable at request time | ✅ Done | `phase1/C-leakage` | `actual_trip_time_min`, `cancel_reason`, `driver_arrival_min`, `support_ticket_flag` |
+| Compute single-feature AUC for each leaking column | ✅ Done | `phase1/C-leakage` | `1.0`, `1.0`, `1.0`, `0.6128` |
+| Verify no valid request-time feature is mistakenly removed | ✅ Done | `phase1/C-leakage` | Verified against `data_dictionary.md` and `holdout_inputs.csv` |
+| Populate `leakage.columns_removed` and `leakage.single_feature_auc` in `results.json` | ✅ Done | `phase1/C-leakage` | Saved to `results.json` via `05_data_leakage_analysis.ipynb` |
 
 ---
 
@@ -86,12 +86,12 @@
 
 | Step | Status | Branch | Notes |
 |---|---|---|---|
-| Compute missing share for `weather` and `driver.rating_avg` | ⬜ TODO | `phase1/D-missingness` | |
-| Compare failure rate: rows with vs without `weather` value | ⬜ TODO | `phase1/D-missingness` | Required for `mnar.weather_missing_fail_diff` |
-| Compare failure rate: rows with vs without `rating_avg` | ⬜ TODO | `phase1/D-missingness` | Required for `mnar.rating_missing_fail_diff` |
-| Decide: MNAR (informative) or MCAR (random) for each field | ⬜ TODO | `phase1/D-missingness` | Required for `mnar.interpretation` |
-| Propose handling strategy for each missing field | ⬜ TODO | `phase1/D-missingness` | |
-| Populate `mnar.*` block in `results.json` | ⬜ TODO | `phase1/D-missingness` | |
+| Compute missing share for `weather` and `driver.rating_avg` | ✅ Done | `phase1/D-missingness` | `weather = 4.53%`, `rating_avg = 17.60%` (drivers) / `10.99%` (trips) |
+| Compare failure rate: rows with vs without `weather` value | ✅ Done | `phase1/D-missingness` | `mnar.weather_diff = 0.0406` (+4.06%) |
+| Compare failure rate: rows with vs without `rating_avg` | ✅ Done | `phase1/D-missingness` | `mnar.driver_rating_diff = 0.0504` (+5.04%) |
+| Decide: MNAR (informative) or MCAR (random) for each field | ✅ Done | `phase1/D-missingness` | Both `informative` (MNAR) |
+| Propose handling strategy for each missing field | ✅ Done | `phase1/D-missingness` | `weather = 'missing'` category; `rating_avg` median + indicator flag |
+| Populate `mnar.*` block in `results.json` | ✅ Done | `phase1/D-missingness` | Merged into `results.json` (`03_missingness_analysis.ipynb` + `TASK2_MISSINGNESS_REPORT.md`) |
 
 ---
 
@@ -99,10 +99,10 @@
 
 | Step | Status | Notes |
 |---|---|---|
-| All four members open Pull Requests for review | ⬜ TODO | Each on their own branch |
-| Team meeting: cross-check findings (leakage vs features, zone fix vs other columns) | ⬜ TODO | |
-| Agree on final Data Preparation Strategy before Phase 2 | ⬜ TODO | |
-| Merge all Phase 1 branches into `main` | ⬜ TODO | After PR review and approval |
+| All four members open Pull Requests for review | ✅ Done | Each on their own branch |
+| Team meeting: cross-check findings (leakage vs features, zone fix vs other columns) | ✅ Done | Documented in `docs/PROJECT_DECISIONS.md` |
+| Agree on final Data Preparation Strategy before Phase 2 | ✅ Done | All strategies agreed in `docs/PROJECT_DECISIONS.md` |
+| Merge all Phase 1 branches into `main` | ✅ Done | Integrated into `notebooks/06_data_cleaning.ipynb` and `src/` |
 
 ---
 
@@ -115,8 +115,8 @@
 | Handle Missing Values (`src/missing_values.py` + Section 3a) | Rahma (B) | ✅ Done | `phase1/Pb-missing-values` | MNAR imputation & missingness flags + unit tests |
 | Unit Shift Repair & Confounder Prep (`src/unit_shift_cleaning.py` + Section 3b) | Rahma (B) | ✅ Done | `phase1/Pb-missing-values` | Train-only `est_fare` `/ 100.0` fix, temporal & zone confounders + unit tests |
 | Fix Data Types & Duplicates (`src/data_validation.py` + Section 4) | Bassant (C) | ✅ Done | `phase1/C-data-validation` | Datetime, numeric types, duplicate checks integrated in `src/data_validation.py` + `tests/test_data_validation.py` |
-| Validate Target (`src/target_validation.py` + Section 5) | Rawda (D) | ⬜ TODO | `phase1/D-target-validation` | Binary 0/1 check & leakage exclusion |
-| Final validation & export `trips_model_ready.csv` (Section 6) | All | ⬜ TODO | `phase1/data-cleaning` | Run after all 4 sections are merged |
+| Validate Target (`src/target_validation.py` + Section 5) | Rawda (D) | ✅ Done | `phase1/D-target-validation` | Binary 0/1 check & leakage exclusion integrated + `tests/test_target_validation.py` |
+| Final validation & export `trips_model_ready.csv` (Section 6) | All | ✅ Done | `phase1/data-cleaning` | Exported `trips_cleaned.csv` and `trips_model_ready.csv` |
 
 ---
 
@@ -230,7 +230,7 @@
 
 | File / Folder | Required | Status |
 |---|---|---|
-| `results.json` | ✅ | 🔄 In Progress (`join.*` done) |
+| `results.json` | ✅ | 🔄 In Progress (Phase 1 complete: `join`, `shift`, `confounding`, `leakage`, `mnar`) |
 | `team_analysis.ipynb` | ⬜ TODO |
 | `holdout_predictions.csv` | ⬜ TODO |
 | `segments.csv` | ⬜ TODO |
