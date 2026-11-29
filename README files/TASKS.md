@@ -61,12 +61,12 @@
 
 | Step | Status | Branch | Notes |
 |---|---|---|---|
-| Identify which field changed its unit (`est_fare` or `distance_km`) | ⬜ TODO | `phase1/B-unit-shift` | |
-| Detect the date of the app version change | ⬜ TODO | `phase1/B-unit-shift` | |
-| Compute global slope: minutes per km (all completed trips) | ⬜ TODO | `phase1/B-confounding` | Required for `confounding.global_slope` |
-| Find the confounder variable driving both distance and trip time | ⬜ TODO | `phase1/B-confounding` | Required for `confounding.confounder` |
-| Compute within-group slopes to compare vs global | ⬜ TODO | `phase1/B-confounding` | Required for `confounding.within_slope` |
-| Document impact on modelling and populate `results.json` blocks | ⬜ TODO | `phase1/B-unit-shift` | `shift.*` and `confounding.*` |
+| Identify which field changed its unit (`est_fare` or `distance_km`) | ✅ Done | `phase1/Pb-unit-shift-cleaning` | `shift.field = "est_fare"` (EGP → piasters ×100) |
+| Detect the date of the app version change | ✅ Done | `phase1/Pb-unit-shift-cleaning` | `shift.day_estimate = "2026-08-31"` (`recent_labelled` & `holdout_inputs`) |
+| Compute global slope: minutes per km (all completed trips) | ✅ Done | `phase1/Pb-missing-values` | `confounding.global_slope = -0.1856` |
+| Find the confounder variable driving both distance and trip time | ✅ Done | `phase1/Pb-missing-values` | `confounding.confounder = "pickup_zone_type"` |
+| Compute within-group slopes to compare vs global | ✅ Done | `phase1/Pb-missing-values` | `confounding.within_slope = 0.5067` (all 5 zone types positive) |
+| Document impact on modelling and populate `results.json` blocks | ✅ Done | `phase1/Pb-missing-values` | Verified in `04_unit_shift_confounding.ipynb` & `PHASE_1_PERSON_B_REPORT.md` |
 
 ---
 
@@ -112,7 +112,8 @@
 |---|---|---|---|---|
 | Initialize shared pipeline `notebooks/06_data_cleaning.ipynb` | Team | ✅ Done | `phase1/data-cleaning` | Base pipeline template for all 4 members |
 | Fix Audit Issues (`src/data_corrections.py` + Section 2) | Mariam (A) | ✅ Done | `phase1/A-data-corrections` | Zone mapping fix & audit corrections integrated |
-| Handle Missing Values (`src/missing_values.py` + Section 3) | Rahma (B) | ⬜ TODO | `phase1/B-missing-values` | Imputation & missingness flags |
+| Handle Missing Values (`src/missing_values.py` + Section 3a) | Rahma (B) | ✅ Done | `phase1/Pb-missing-values` | MNAR imputation & missingness flags + unit tests |
+| Unit Shift Repair & Confounder Prep (`src/unit_shift_cleaning.py` + Section 3b) | Rahma (B) | ✅ Done | `phase1/Pb-missing-values` | Train-only `est_fare` `/ 100.0` fix, temporal & zone confounders + unit tests |
 | Fix Data Types & Duplicates (`src/data_validation.py` + Section 4) | Bassant (C) | ✅ Done | `phase1/C-data-validation` | Datetime, numeric types, duplicate checks integrated in `src/data_validation.py` + `tests/test_data_validation.py` |
 | Validate Target (`src/target_validation.py` + Section 5) | Rawda (D) | ⬜ TODO | `phase1/D-target-validation` | Binary 0/1 check & leakage exclusion |
 | Final validation & export `trips_model_ready.csv` (Section 6) | All | ⬜ TODO | `phase1/data-cleaning` | Run after all 4 sections are merged |
