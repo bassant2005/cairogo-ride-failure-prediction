@@ -58,7 +58,7 @@ pip install -r requirements.txt
 ```
 
 ### 4. Add the dataset
-Place the authorized project dataset in `data/raw/`. Keep the original file unchanged.
+Place the authorized project dataset in `../data/raw`. Keep the original file unchanged.
 Do not commit private, restricted, or large dataset files unless the course/project rules explicitly permit it.
 
 ### 5. Start Jupyter
@@ -66,7 +66,7 @@ Do not commit private, restricted, or large dataset files unless the course/proj
 jupyter notebook
 ```
 
-Open the notebooks in `notebooks/`.
+Open the notebooks in `../notebooks`.
 
 ## Team workflow
 1. Pull the latest `main` branch before starting work.
@@ -96,5 +96,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Project status
 - [x] Phase 0 — Repository, environment setup & dataset inspection
-- [ ] Phase 1 — Data understanding and audit
+- [x] Phase 1 — Data understanding and audit
 - [ ] Phase 2 — Feature engineering and model training

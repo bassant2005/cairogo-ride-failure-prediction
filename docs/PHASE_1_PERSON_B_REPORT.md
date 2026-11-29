@@ -2,62 +2,65 @@
 ## Unit Shift, Distribution Drift, Feature–Target Relationships & Confounder Analysis
 
 **Project:** CairoGo Ride Failure Prediction  
-**Phase:** Phase 1 — Data Understanding & Audit (Task 1: Data Audit)  
-**Role:** Person B (Numeric Analysis, Distribution Drift & Confounding)  
-**Assigned Student:** Mariam Ehab Hassan (20231160)  
-**Branch:** `phase1/B-unit-shift-confounding`  
+**Phase:** Phase 1 — Data Understanding & Audit (Task 1b: Unit Shift & Task 1d: Confounding)  
+**Role:** Person B (Numeric Analysis, Unit Shift, Distribution Drift & Confounding)  
+**Assigned Student:** Rahma Bahgat (Student ID: 20231056)  
+**Branches:** `phase1/Pb-unit-shift-confounding`, `phase1/Pb-unit-shift-cleaning`, `phase1/Pb-missing-values`  
 **Date:** November 2026  
-**Primary Dataset:** `trips.csv` (Pack v17, 28,244 ride requests)
+**Primary Datasets:** `trips.csv` (28,244 rows), `recent_labelled.csv` (3,533 rows), `holdout_inputs.csv` (2,767 rows), `zones.csv` (24 zones) — Pack v17
 
 ---
 
 ## 1. Executive Summary
 
-As part of **Phase 1: Data Understanding & Audit**, Person B is responsible for auditing the numerical integrity of the CairoGo operations dataset before any feature engineering or machine learning models are developed.
+As part of **Phase 1: Data Understanding & Audit**, Person B audited the numerical integrity of the CairoGo operations datasets before feature engineering and modeling:
+1. **Task 1b — Unit Shift Detection:** Checked daily and weekly scales across `trips.csv`, `recent_labelled.csv`, and `holdout_inputs.csv`. Detected a **100× unit shift in `est_fare` starting on `2026-08-31`** (from **EGP** in `trips.csv` to **piasters/qirsh** in `recent_labelled.csv` and `holdout_inputs.csv`).
+2. **Distribution Drift:** Evaluated monthly stability inside `trips.csv` using Kolmogorov–Smirnov tests and effect sizes (practically minor: $D \le 0.0365$).
+3. **Feature–Target Relationships:** Quantified non-linear risk patterns in `distance_km`, `surge_multiplier`, `eta_estimate_min`, and `est_fare`.
+4. **Task 1d & Failure-Risk Confounding:**
+   - **Task 1d (Simpson's Paradox on completed trips):** `actual_trip_time_min ~ distance_km` has a misleading **global slope of `-0.1856` min/km**, whereas controlling for **`pickup_zone_type`** yields a positive **within-group slope of `+0.5067` min/km**.
+   - **Failure-Risk Confounding:** Proven via Change-in-Estimate Logistic Regression for `service_level` ($+28.47\%$), `hour` ($+15.30\%$), and `pickup_zone` ($-19.29\%$).
 
-The primary objective is to prevent models from learning invalid or superficial patterns caused by:
-1. **Unit shifts** (changes in the scale or metric of recorded variables over time).
-2. **Distribution drift** (unstable feature properties across the observation period).
-3. **Misunderstood feature-target relationships** (assuming linearity where non-linear patterns dominate).
-4. **Confounding variables** (third variables that distort bivariate relationships and create spurious correlations).
-
-All five sub-tasks assigned to Person B have been completed, verified with statistical tests, visualized, and documented in the reproducible notebook:  
-📂 [`notebooks/02_unit_shift_confounding.ipynb`](../notebooks/02_unit_shift_confounding.ipynb)
+All analyses are reproducible in [`notebooks/04_unit_shift_confounding.ipynb`](../notebooks/04_unit_shift_confounding.ipynb) and repaired in [`src/unit_shift_cleaning.py`](../src/unit_shift_cleaning.py).
 
 ---
 
 ## 2. Dataset Scope & Safety Boundaries
 
-The audit strictly adheres to the project's **Zero-Leakage Policy**:
-* **Included features:** Only columns with `recorded_at = 'at_request'` (`distance_km`, `surge_multiplier`, `est_fare`, `eta_estimate_min`, `service_level`, `pickup_zone`, and temporal extractions from `request_ts`).
-* **Excluded leakage columns:** `actual_trip_time_min`, `cancel_reason`, `driver_arrival_min`, and `support_ticket_flag` are strictly omitted.
-* **Observation period:** May 1, 2026 to August 30, 2026 (4 full months, 18 calendar weeks).
-* **Target:** `request_failed` (binary: $0 = \text{Completed } [82.2\%]$, $1 = \text{Failed } [17.8\%]$).
+The audit strictly adheres to the project's **Zero-Leakage Policy** for modeling:
+* **Included modeling features:** Only columns with `recorded_at = 'at_request'` (`distance_km`, `surge_multiplier`, `est_fare`, `eta_estimate_min`, `service_level`, `pickup_zone`, and temporal extractions from `request_ts`).
+* **Excluded leakage columns:** `actual_trip_time_min`, `cancel_reason`, `driver_arrival_min`, and `support_ticket_flag` are never used as model predictors. (`actual_trip_time_min` is used **strictly on completed training trips** for the Task 1d audit as specified by `CairoGo_Assignment_V4.pdf`.)
+* **Observation periods:**
+  * `trips.csv`: May 1, 2026 to August 30, 2026 ($N = 28,244$; failed = $17.78\%$).
+  * `recent_labelled.csv`: August 31, 2026 to September 13, 2026 ($N = 3,533$).
+  * `holdout_inputs.csv`: September 14, 2026 to September 27, 2026 ($N = 2,767$).
 
 ---
 
-## 3. Task 1: Unit Shift Detection
+## 3. Task 1b: Unit Shift Detection
 
 ### 3.1 Objective
-A **unit shift** occurs when a measurement system changes its scale part-way through data collection (for instance, distances shifting from kilometers to meters, or fares recorded in different currencies).
+A **unit shift** occurs when a measurement field changes its scale or unit starting on a specific release day (`est_fare` or `distance_km`).
 
 ### 3.2 Methodology
-* **Weekly Median Tracking:** Computed weekly medians across all 18 weeks for all four numerical features (`distance_km`, `surge_multiplier`, `est_fare`, `eta_estimate_min`).
-* **Rate-of-Change Check:** Flagged any consecutive week-over-week median shift exceeding $\pm 50\%$.
-* **Ratio Consistency Check:** Tracked the weekly median of the ratio:
-  $$\text{Fare per Kilometer} = \frac{\text{est\_fare}}{\text{distance\_km}}$$
-  A sudden jump in this ratio would immediately isolate a unit shift in either distance or fare calculation.
+* **Within-`trips.csv` Check:** Weekly medians across May–August 2026 and weekly `est_fare / distance_km` ratio.
+* **Cross-Period Daily Check (`trips.csv` → `recent_labelled.csv` → `holdout_inputs.csv`):** Daily medians and `fare_per_km` ratio across all 150 calendar days (May 1 – September 27, 2026), automated in `detect_unit_shift_onset()`.
 
 ### 3.3 Findings
-* **Weekly Medians:**
-  * `distance_km`: Highly stable around a median of $8.66\text{ km} - 9.43\text{ km}$ across all 18 weeks (maximum week-over-week change: $8.1\%$).
-  * `est_fare`: Stable around a median of $84.30 - 98.05\text{ EGP}$ (maximum weekly change: $11.9\%$).
-  * `eta_estimate_min`: Stable around $8.20 - 8.40\text{ minutes}$.
-  * `surge_multiplier`: Median remained exactly $1.10\times$ across all months.
-* **Ratio Check:** The coefficient of variation for $\text{Fare per Kilometer}$ was $CV = 0.038 \ll 0.10$, indicating near-perfect mathematical stability.
+* **Inside `trips.csv` (May 1 – August 30, 2026):**
+  * `distance_km`: median `9.02 km` (weekly range `8.66 – 9.43 km`).
+  * `est_fare`: median `90.10 EGP` (max `708.50 EGP`, `fare_per_km` median `9.3294 EGP/km`, $CV = 0.038$).
+* **Cross-Period Shift on `2026-08-31`:**
+  * Starting **`2026-08-31`** (the first day of `recent_labelled.csv`, continuing throughout `holdout_inputs.csv`), **`est_fare` jumped by ~100×** (recorded in **piasters/qirsh** instead of **EGP**):
+    * `2026-08-30` (`trips.csv`): median `est_fare = 88.40 EGP`, median `fare/km = 9.11 EGP/km`.
+    * `2026-08-31` (`recent_labelled.csv`): median `est_fare = 9,160.00`, median `fare/km = 887.13 /km`.
+    * `recent_labelled.csv` overall: median `est_fare = 9,090.00`, median `fare/km = 925.18 /km` (scale factor `99.17×`).
+    * `holdout_inputs.csv` overall: median `est_fare = 9,190.00`, median `fare/km = 938.46 /km`.
+  * `distance_km` (median `9.02` → `9.22` → `9.23 km`), `eta_estimate_min` (`8.3` → `8.4` → `8.2 min`), and `surge_multiplier` (`1.10×`) remained completely invariant.
 
-### 3.4 Conclusion
-✅ **No unit shifts exist.** All numerical features maintain uniform measurement units throughout the entire four-month collection window.
+### 3.4 Conclusion & Repair
+✅ **Confirmed Unit Shift:** `shift.field = "est_fare"`, `shift.day_estimate = "2026-08-31"`.  
+Implemented train-only calibrated repair in `src/unit_shift_cleaning.py` (`UnitShiftAndConfounderCleaner`), dividing shifted rows (`fare_per_km > threshold`) by `100.0` idempotently. This fix must also be embedded inside `predict.py` (Tasks 6 & 8).
 
 ---
 
@@ -184,7 +187,7 @@ To move beyond descriptive correlation, we applied the formal **Change-in-Estima
 * **Proof:** High-density zones (e.g., Downtown, Zamalek) report very short estimated arrival times because drivers are geographically close, but intense competition and traffic lead to frequent cancellation. Controlling for the 24 pickup zones absorbs **$19.3\%$** of the apparent ETA effect.
 * **Verdict:** ✅ **CONFIRMED CONFOUNDER**.
 
-### 6.3 Confounding Synthesis Table
+### 6.3 Confounding Synthesis Table (Failure Risk)
 
 | Feature (Exposure) | Suspected Confounder | Crude $\beta$ | Adjusted $\beta$ | Relative Shift ($\Delta \beta$) | Odds Ratio Shift | Confounder Status |
 |---|---|---|---|---|---|---|
@@ -192,42 +195,76 @@ To move beyond descriptive correlation, we applied the formal **Change-in-Estima
 | `surge_multiplier` | `hour` (24h) | $-4.8917$ | $-5.6403$ | **$+15.30\%$** | $0.0075 \to 0.0036$ | **CONFIRMED** |
 | `eta_estimate_min` | `pickup_zone` (24 zones) | $-0.2441$ | $-0.1970$ | **$-19.29\%$** | $0.783 \to 0.821$ | **CONFIRMED** |
 
+### 6.4 Task 1d: Simpson's Paradox (`actual_trip_time_min ~ distance_km`)
+
+On completed trips of `trips.csv` ($N = 23,221$ where `request_failed == 0`), the overall OLS slope between `distance_km` and `actual_trip_time_min` is **negative** (`-0.1856 min/km`) — falsely implying longer trips take less time. Stratifying by **`pickup_zone_type`** (from `zones.csv`) reveals true positive slopes in every single zone type (pooled within-group OLS slope = **`+0.5067 min/km`**):
+
+| `pickup_zone_type` | Completed Trips ($n$) | Mean `distance_km` | Mean `actual_trip_time_min` | Within-Group Slope (min/km) |
+|---|---|---|---|---|
+| `airport` | 659 | 18.78 km | 26.83 min | **+0.5962** |
+| `downtown` | 7,679 | 7.15 km | 40.32 min | **+0.5609** |
+| `midtown` | 8,575 | 8.06 km | 31.09 min | **+0.5092** |
+| `new_city` | 4,162 | 13.90 km | 23.87 min | **+0.4302** |
+| `suburb` | 2,146 | 15.92 km | 22.29 min | **+0.4210** |
+| **Global (Unadjusted)** | **23,221** | **9.84 km** | **31.91 min** | **-0.1856** |
+| **Pooled Within-Group** | **23,221** | — | — | **+0.5067** |
+
+**Explanation:** Congested `downtown` zones generate short trips (`7.15 km`) with long durations (`40.32 min`), whereas `airport` and `suburb` trips are long (`15.9–18.8 km`) on faster roads (`22.3–26.8 min`). Pooling them reverses the sign of the slope (Simpson's Paradox).
+
 ---
 
-## 7. Task 5: Concrete Implications for Phase 2 Modeling
+## 7. Official `results.json` Payload (Person B: `shift` & `confounding`)
 
-Based on the empirical evidence gathered by Person B, the following guidelines are established for the Phase 2 modeling team:
+```json
+{
+  "shift": {
+    "field": "est_fare",
+    "day_estimate": "2026-08-31",
+    "detail": {
+      "scale_factor": 100,
+      "description": "est_fare shifted from EGP to piasters (x100) starting 2026-08-31 in recent_labelled.csv and holdout_inputs.csv",
+      "baseline_fare_per_km_median": 9.3294,
+      "shifted_fare_per_km_median": 925.1841
+    }
+  },
+  "confounding": {
+    "global_slope": -0.1856,
+    "within_slope": 0.5067,
+    "confounder": "pickup_zone_type"
+  }
+}
+```
 
-1. **Feature Pruning:**
-   * **Drop `est_fare`:** It exhibits weak standalone predictive power ($r = -0.08$) and is mathematically redundant ($R^2 \approx 0.98$) given `distance_km`, `surge_multiplier`, and `service_level`. Dropping it prevents multicollinearity in linear models and reduces tree split fragmentation.
+---
 
+## 8. Concrete Implications for Cleaning & Phase 2 Modeling
+
+1. **Mandatory Unit Shift Repair (`src/unit_shift_cleaning.py` + `predict.py`):**
+   * Normalize post-`2026-08-31` `est_fare` values from piasters back to EGP (`/ 100.0`) using a train-only calibrated `fare_per_km` threshold (`UnitShiftAndConfounderCleaner`).
 2. **Essential Control Features:**
-   * **`hour` and `day_of_week`:** Must be explicitly included as cyclical features ($\sin / \cos$ encoding) or categorical features to control for temporal confounding.
-   * **`pickup_zone`:** Must be included (via Target Encoding or Frequency Encoding) to disentangle geographical supply shortages from ETA estimates.
-
-3. **Feature Transformations:**
-   * **Non-linear Distance Penalty:** Apply $\log(1 + \text{distance\_km})$ or binning (`<3km`, `3-7km`, `7-15km`, `>15km`) to linear models, or allow tree models to split at the discovered $7\text{ km}$ threshold.
-
-4. **Model Architecture Selection:**
-   * Due to strong non-linear threshold effects (step-changes in failure rates at $7\text{ km}$ distance and $1.5\times$ surge) and complex 3-way interactions, **Gradient Boosted Trees (LightGBM, XGBoost, CatBoost)** are expected to substantially outperform standard Logistic Regression.
+   * Extract `hour`, `day_of_week`, and `month` from `request_ts` and attach `pickup_zone_type` / `pickup_has_metro` from `zones.csv` to control for temporal and geographic confounding.
+3. **Model Architecture Selection:**
+   * Due to strong non-linear threshold effects (step-changes at $7\text{ km}$ distance and $1.5\times$ surge) and complex interactions, **`HistGradientBoostingClassifier`** (Person B's Phase 2 model) is well-suited to capture these boundaries.
 
 ---
 
-## 8. Summary of Generated Figures & Artifacts
+## 9. Summary of Generated Figures & Artifacts
 
 All supporting figures have been exported to [`reports/figures/`](../reports/figures/):
 
 | Figure File | Description |
 |---|---|
-| `unit_shift_weekly_medians.png` | 18-week median stability across all numerical features |
-| `unit_shift_fare_per_km.png` | Consistency check tracking Fare-per-Km ratio ($CV = 0.038$) |
+| `unit_shift_weekly_medians.png` | 18-week median stability inside `trips.csv` |
+| `unit_shift_fare_per_km.png` | Within-`trips.csv` Fare-per-Km ratio ($CV = 0.038$) |
+| `unit_shift_onset_detection.png` | Cross-period daily jump (`est_fare` ×100 on `2026-08-31`) |
 | `distribution_monthly_boxplots.png` | Month-by-month box plot distributions across May–August |
 | `feature_target_kde.png` | Density plots of features split by completion vs. failure |
 | `failure_rate_by_feature_bucket.png` | Failure rates across distance, surge, fare, and ETA buckets |
 | `confounder_hour_surge_failure.png` | Temporal confounding between hour, surge, and failure rate |
 | `confounder_zone_eta_failure.png` | Geographical confounding between pickup zones, ETA, and failure |
+| `confounding_simpsons_paradox.png` | Task 1d Simpson's Paradox (`actual_trip_time_min ~ distance_km`) |
 | `correlation_matrix.png` | Full correlation heatmap including one-hot encoded categorical controls |
 
 ---
 
-*Report prepared and validated for CairoGo ML Assignment — Phase 1.*
+*Report prepared and validated for CairoGo ML Assignment — Phase 1 (Person B: Rahma Bahgat, 20231056).*
