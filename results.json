@@ -49,5 +49,26 @@
     "driver_rating_failure_rate_present": 0.1723,
     "driver_rating_diff": 0.0504,
     "driver_rating_interpretation": "informative"
+  },
+  "knn_scaling": {
+    "decision": "scaling_helps",
+    "auc_scaled": 0.7738,
+    "auc_unscaled": 0.7203,
+    "conclusion": "StandardScaler required for kNN; significantly improves AUC and Recall@15%"
+  },
+  "validation": {
+    "knn": {
+      "best_k": 21,
+      "best_weights": "distance",
+      "best_metric": "manhattan",
+      "auc": 0.7738,
+      "recall_at_15": 0.4314,
+      "brier": 0.1156,
+      "cost": 0.2545,
+      "f1": 0.4073,
+      "precision": 0.5108,
+      "recall": 0.3387,
+      "accuracy": 0.8477
+    }
   }
 }
