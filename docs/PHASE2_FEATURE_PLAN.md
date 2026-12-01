@@ -166,7 +166,7 @@ Each person must report these on the **validation set**:
 | **ROC AUC** | Overall discrimination |
 | **Recall@15%** (top-15% threshold) | Business: catch most failures with limited review capacity |
 | **Brier Score** | Calibration |
-| **Cost Metric** | Business cost = `2 × FN + 1 × FP` (miss a failure = costly) |
+| **Cost Metric** | Business cost = `(4 × FN + FP) / n` at threshold `0.2` (missed failure costs ~4× an unnecessary review, per `policy_notes.md` & `LOCAL_K_NOTES.md`) |
 
 ---
 
