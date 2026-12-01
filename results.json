@@ -49,5 +49,16 @@
     "driver_rating_failure_rate_present": 0.1723,
     "driver_rating_diff": 0.0504,
     "driver_rating_interpretation": "informative"
-  }
+  },
+  "team_id": "20231067",
+  "version": 17,
+  "validation": {
+    "logistic": {
+      "auc": 0.873,
+      "recall_at_15": 0.4971,
+      "brier": 0.0931,
+      "cost": 0.2896
+    }
+  },
+  "self_reported_holdout_recall": 0.4971
 }
