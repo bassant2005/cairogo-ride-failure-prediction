@@ -50,15 +50,42 @@
     "driver_rating_diff": 0.0504,
     "driver_rating_interpretation": "informative"
   },
-  "team_id": "20231067",
-  "version": 17,
   "validation": {
     "logistic": {
       "auc": 0.873,
       "recall_at_15": 0.4971,
       "brier": 0.0931,
       "cost": 0.2896
+    },
+    "hgb": {
+      "auc": null,
+      "recall_at_15": null,
+      "brier": null,
+      "cost": null
+    },
+    "knn_fixed": {
+      "k": 21,
+      "auc": 0.7738,
+      "recall_at_15": 0.4314,
+      "brier": 0.1156,
+      "cost": 0.2545
+    },
+    "local_k": {
+      "auc": null,
+      "recall_at_15": null,
+      "brier": null,
+      "cost": null
+    },
+    "nn": {
+      "auc": null,
+      "recall_at_15": null,
+      "hidden_layers": [],
+      "early_stopping": null
     }
   },
-  "self_reported_holdout_recall": 0.4971
-}
+  "knn_scaling": "scaled",
+  "nn_scaling": {
+    "auc_scaled": null,
+    "auc_unscaled": null
+  },
+  "nn_decision": "deploy or do_not_deploy"

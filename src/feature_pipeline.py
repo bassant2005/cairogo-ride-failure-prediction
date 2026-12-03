@@ -141,7 +141,7 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     """
     df = df.copy()
     df["hour"] = df["request_ts"].dt.hour
-    df["day_of_week"] = df["request_ts"].dt.dayofweek
+    df["day_of_week"] = df["request_ts"].dt.day_of_week
     df["month"] = df["request_ts"].dt.month
     df["customer_tenure_days"] = (
         (df["request_ts"] - df["signup_date"]).dt.days.clip(lower=0)
