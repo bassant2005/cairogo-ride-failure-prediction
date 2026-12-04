@@ -22,5 +22,6 @@ Run `python -m pytest tests -v` to verify all unit and integration suites.
 - `tests/test_unit_shift_cleaning.py` — Unit and integration tests for `src/unit_shift_cleaning.py` (Rahma).
 - `tests/test_segmentation.py` — Unit and integration tests for `src/segmentation.py` (Task 4, Rawda).
 - `tests/test_local_k.py` — Unit and integration tests for `src/local_k.py` (Task 5, Rawda).
+- `tests/test_recent_investigation.py` — Unit and Pack v17 integration tests for `src/recent_investigation.py` (Task 6, Shared).
 - `tests/test_reviews_nlp.py` — Unit and integration tests for `src/reviews_nlp.py` (Task 7, Rahma).
 - `tests/test_predict.py` — Contract, adversarial edge-case, and holdout reproducibility tests for `predict.py` (Task 8, Rahma).
