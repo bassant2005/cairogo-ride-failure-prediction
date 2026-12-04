@@ -165,3 +165,75 @@ def verify_missing(
     print(
         f"✅ verify_missing passed: 0 nulls across {len(check_cols)} checked column(s)."
     )
+
+
+class MissingValueCleaner:
+    """Train-only fitted MNAR-aware missing-value flagger and imputer.
+
+    Learns numeric medians and categorical modes strictly from training data so
+    validation, holdout, and single-row /predict batches never leak or fail.
+    """
+
+    def __init__(self) -> None:
+        self.fitted_: bool = False
+        self.numeric_medians_: dict[str, float] = {}
+        self.categorical_fills_: dict[str, str] = {}
+        self.flagged_cols_: list[str] = []
+
+    def fit(self, train_df: pd.DataFrame) -> "MissingValueCleaner":
+        """Learn medians, modes, and missingness-indicator columns from train_df only."""
+        self.numeric_medians_ = {}
+        self.categorical_fills_ = dict(CATEGORICAL_CONSTANT_FILL)
+        self.flagged_cols_ = []
+
+        for col in train_df.columns:
+            if col.endswith("_missing") or col in STRUCTURAL_MISSING_COLS:
+                continue
+            if train_df[col].isna().any():
+                self.flagged_cols_.append(col)
+            if col in CATEGORICAL_CONSTANT_FILL:
+                continue
+            if pd.api.types.is_numeric_dtype(train_df[col]):
+                med = train_df[col].median()
+                if pd.notna(med):
+                    self.numeric_medians_[col] = float(med)
+            else:
+                mode_s = train_df[col].mode()
+                if len(mode_s) > 0:
+                    self.categorical_fills_[col] = mode_s.iloc[0]
+
+        self.fitted_ = True
+        return self
+
+    def transform(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Add missingness flags and fill nulls using train-fitted statistics."""
+        if not self.fitted_:
+            raise ValueError("MissingValueCleaner must be fitted before calling transform().")
+
+        out = df.copy()
+        # Add indicators for any column flagged during training OR missing in incoming batch
+        for col in out.columns:
+            if col.endswith("_missing") or col in STRUCTURAL_MISSING_COLS:
+                continue
+            if col in self.flagged_cols_ or out[col].isna().any():
+                out[f"{col}_missing"] = out[col].isna().astype(int)
+
+        for col, fill_val in self.categorical_fills_.items():
+            if col in out.columns and out[col].isna().any():
+                if isinstance(out[col].dtype, pd.CategoricalDtype):
+                    if fill_val not in out[col].cat.categories:
+                        out[col] = out[col].cat.add_categories([fill_val])
+                    out[col] = out[col].fillna(fill_val)
+                else:
+                    out[col] = out[col].astype("object").fillna(fill_val)
+
+        for col, med_val in self.numeric_medians_.items():
+            if col in out.columns and out[col].isna().any():
+                out[col] = out[col].fillna(med_val)
+
+        return out
+
+    def fit_transform(self, train_df: pd.DataFrame) -> pd.DataFrame:
+        """Fit on train_df and return transformed copy."""
+        return self.fit(train_df).transform(train_df)
+

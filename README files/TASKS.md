@@ -47,7 +47,7 @@
 | Full merge: trips + zones + customers + drivers | ✅ Done | `phase1/data-joins` | Shape `(28244, 29)` |
 | Export `data/processed/trips_cleaned.csv` | ✅ Done | `phase1/data-joins` | |
 | Audit report (`docs/TASK_1A_REPORT.md` + `.html`) | ✅ Done | `phase1/data-joins` | |
-| Reusable functions (`src/data_cleaning.py`) | ✅ Done | `phase1/data-joins` | `fix_zone_names`, `integrate_trips_data` |
+| Reusable functions (`src/data_corrections.py`) | ✅ Done | `phase1/data-joins` | `fix_zone_names`, `build_legacy_zone_mapping` |
 | Notebook (`notebooks/02_data_audit.ipynb`) | ✅ Done | `phase1/data-joins` | |
 
 **Results:**
@@ -76,7 +76,7 @@
 |---|---|---|---|
 | Identify all post-request columns (from `data_dictionary.md`) | ✅ Done | `phase1/C-leakage` | All 4 post-request columns identified |
 | Confirm which columns are unavailable at request time | ✅ Done | `phase1/C-leakage` | `actual_trip_time_min`, `cancel_reason`, `driver_arrival_min`, `support_ticket_flag` |
-| Compute single-feature AUC for each leaking column | ✅ Done | `phase1/C-leakage` | `1.0`, `1.0`, `1.0`, `0.6128` |
+| Compute single-feature AUC for each leaking column | ✅ Done | `phase1/C-leakage` | **Single-feature AUC:** `1.0`, `1.0`, `1.0`, `0.6140` |
 | Verify no valid request-time feature is mistakenly removed | ✅ Done | `phase1/C-leakage` | Verified against `data_dictionary.md` and `holdout_inputs.csv` |
 | Populate `leakage.columns_removed` and `leakage.single_feature_auc` in `results.json` | ✅ Done | `phase1/C-leakage` | Saved to `results.json` via `05_data_leakage_analysis.ipynb` |
 
@@ -114,7 +114,7 @@
 | Fix Audit Issues (`src/data_corrections.py` + Section 2) | Mariam (A) | ✅ Done | `phase1/A-data-corrections` | Zone mapping fix & audit corrections integrated |
 | Handle Missing Values (`src/missing_values.py` + Section 3a) | Rahma (B) | ✅ Done | `phase1/Pb-missing-values` | MNAR imputation & missingness flags + unit tests |
 | Unit Shift Repair & Confounder Prep (`src/unit_shift_cleaning.py` + Section 3b) | Rahma (B) | ✅ Done | `phase1/Pb-missing-values` | Train-only `est_fare` `/ 100.0` fix, temporal & zone confounders + unit tests |
-| Fix Data Types & Duplicates (`src/data_validation.py` + Section 4) | Bassant (C) | ✅ Done | `phase1/C-data-validation` | Datetime, numeric types, duplicate checks integrated in `src/data_validation.py` + `tests/test_data_validation.py` |
+| Fix Data Types & Duplicates (`src/data_type_duplicate.py` + Section 4) | Bassant (C) | ✅ Done | `phase1/C-data-validation` | Datetime, numeric types, duplicate checks integrated in `src/data_type_duplicate.py` + `tests/test_data_type_duplicate.py` |
 | Validate Target (`src/target_validation.py` + Section 5) | Rawda (D) | ✅ Done | `phase1/D-target-validation` | Binary 0/1 check & leakage exclusion integrated + `tests/test_target_validation.py` |
 | Final validation & export `trips_model_ready.csv` (Section 6) | All | ✅ Done | `phase1/data-cleaning` | Exported `trips_cleaned.csv` and `trips_model_ready.csv` |
 
@@ -127,26 +127,26 @@
 
 | Step | Status | Branch | Notes |
 |---|---|---|---|
-| Agree on final feature set (numerical, categorical, time, location) | ⬜ TODO | `phase2/feature-pipeline` | |
-| Define encoding and scaling strategy | ⬜ TODO | `phase2/feature-pipeline` | |
-| Agree on missing value imputation strategy | ⬜ TODO | `phase2/feature-pipeline` | |
-| Build shared `ColumnTransformer` pipeline (fit on train only) | ⬜ TODO | `phase2/feature-pipeline` | |
+| Agree on final feature set (numerical, categorical, time, location) | ✅ Done | `phase2/Main-models-training` | Documented in `docs/PHASE2_FEATURE_PLAN.md` |
+| Define encoding and scaling strategy | ✅ Done | `phase2/Main-models-training` | `src/feature_pipeline.py` |
+| Agree on missing value imputation strategy | ✅ Done | `phase2/Main-models-training` | Train-only `rating_median` + `'missing'` (`MissingValueCleaner`) |
+| Build shared `ColumnTransformer` pipeline (fit on train only) | ✅ Done | `phase2/Main-models-training` | Verified in `notebooks/07_feature_pipeline.ipynb` |
 
 ### 2.2 — Time-Based Train / Validation Split (All Members)
 
 | Step | Status | Notes |
 |---|---|---|
-| Define time-ordered split using `request_ts` | ⬜ TODO | `trips.csv` = train; `recent_labelled.csv` = validation |
-| Confirm all models use the same split | ⬜ TODO | No random splitting allowed |
+| Define time-ordered split using `request_ts` | ✅ Done | `trips.csv` (28,244) = train; `recent_labelled.csv` (3,533) = val |
+| Confirm all models use the same split | ✅ Done | Same processed files + `src/evaluation.py` |
 
 ### 2.3 — Model Training (Parallel)
 
 | Task | Owner | Status | Branch | Notes |
 |---|---|---|---|---|
-| **Logistic Regression** (baseline) | Mariam (A) | ⬜ TODO | `phase2/A-logistic` | Regularization variants, AUC, Recall@15%, Brier, cost |
-| **Gradient Boosted Trees** (`hgb`) | Rahma (B) | ⬜ TODO | `phase2/B-boosting` | `HistGradientBoostingClassifier`, Feature Importance |
-| **kNN** (scaled and unscaled) | Bassant (C) | ⬜ TODO | `phase2/C-knn` | Fixed k via CV; `knn_scaling` decision |
-| **MLPClassifier** (early stopping) | Rawda (D) | ⬜ TODO | `phase2/D-mlp` | With/without scaling; `nn_scaling`, `nn_decision` |
+| **Logistic Regression** (baseline) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | `AUC = 0.8730`, `Recall@15% = 0.4971`, `Brier = 0.0931`, `Cost = 0.2896` |
+| **Gradient Boosted Trees** (`hgb`) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | `HistGradientBoostingClassifier`: `AUC = 0.9603`, `Recall@15% = 0.7828`, `Brier = 0.0521`, `Cost = 0.1653` |
+| **kNN** (scaled and unscaled) | Bassant (C) | ✅ Done | `phase2/Main-models-training` | `k = 31` (`scaled`): `AUC = 0.8743`, `Recall@15% = 0.5616`, `Brier = 0.0908`, `Cost = 0.3309` |
+| **MLPClassifier** (early stopping) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | `[64, 32]`: `AUC = 0.9520` (`unscaled = 0.9161`), `Recall@15% = 0.7417`, `nn_decision = do_not_deploy` |
 
 ### 2.4 — Additional Required Tasks (All)
 
@@ -154,8 +154,8 @@
 |---|---|---|---|---|
 | **Local-k Research** | All | ⬜ TODO | `phase2/local-k` | Per `LOCAL_K_NOTES.md`; `local_k.*` block |
 | **Customer Segmentation** (K-Means) | All | ⬜ TODO | `phase2/segmentation` | k ∈ [2,10]; `segments.csv`; `segmentation.*` block |
-| **Model Benchmarking** | All | ⬜ TODO | `phase2/model-eval` | Populate `validation.*` in `results.json` |
-| **Holdout Predictions** | All | ⬜ TODO | — | Generate `holdout_predictions.csv` |
+| **Model Benchmarking** | Mariam (A) & Bassant (C) | ✅ Done | `phase2/Main-models-training` | Populated `validation.*` (Logistic/HGB/MLP by Mariam, kNN by Bassant) |
+| **Holdout Predictions** (Task 3b) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | Generated `holdout_predictions.csv` (2,767 rows via `hgb`) & `self_reported_holdout_recall = 0.7828` |
 | **Reviews NLP** (Task 7) | All | ⬜ TODO | `phase2/reviews-nlp` | Naive Bayes vs SVM; `review_disagreements.*` |
 | **Recent Period Repair** (Task 6) | All | ⬜ TODO | `phase2/recent-fix` | Diagnose drift in `recent_labelled.csv`; `investigation.*` |
 | **Reproducible `predict.py`** (Task 8) | Mariam (A) | ⬜ TODO | `phase3/predict` | Per `PREDICT_CONTRACT.md`; includes zone fix |
@@ -207,10 +207,10 @@
 
 | Member | Memo File | Data Slice | Status |
 |---|---|---|---|
-| Mariam Ehab (A) — ID 20231160 | `memo_4.md` (1160 % 6 = 2 → check formula) | (1160 // 6) % 4 | ⬜ TODO |
-| Rahma Bahgat (B) — ID 20231056 | `memo_0.md` (1056 % 6 = 0) | (1056 // 6) % 4 | ⬜ TODO |
-| Bassant Tarek (C) — ID 20231037 | `memo_1.md` (1037 % 6 = 1) | (1037 // 6) % 4 | ⬜ TODO |
-| Rawda Raafat (D) — ID 20231067 | `memo_1.md` (1067 % 6 = 1) | (1067 // 6) % 4 | ⬜ TODO |
+| Mariam Ehab (A) — ID 20231160 | `memo_2.md` (1160 % 6 = 2) | 1 ((1160 // 6) % 4 = 1) | ⬜ TODO |
+| Rahma Bahgat (B) — ID 20231056 | `memo_0.md` (1056 % 6 = 0) | 0 ((1056 // 6) % 4 = 0) | ⬜ TODO |
+| Bassant Tarek (C) — ID 20231037 | `memo_5.md` (1037 % 6 = 5) | 0 ((1037 // 6) % 4 = 0) | ⬜ TODO |
+| Rawda Raafat (D) — ID 20231067 | `memo_5.md` (1067 % 6 = 5) | 1 ((1067 // 6) % 4 = 1) | ⬜ TODO |
 
 > Each member opens their own `memo_k.md`, extracts 3 numeric findings, identifies the flaw, and writes decision in `memo.yaml`. **No sharing.**
 

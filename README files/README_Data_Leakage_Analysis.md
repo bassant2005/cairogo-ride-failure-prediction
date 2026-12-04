@@ -35,7 +35,7 @@ Identifies four fields that contain post-request information unavailable at requ
 - `actual_trip_time_min`: The actual trip duration (`recorded_at = after_completion`), single-feature ROC AUC = `1.0000`.
 - `cancel_reason`: Describes the cancellation/failure outcome (`recorded_at = after_decision`), single-feature ROC AUC = `1.0000`.
 - `driver_arrival_min`: The actual driver arrival time (`recorded_at = after_acceptance`), single-feature ROC AUC = `1.0000`.
-- `support_ticket_flag`: Post-trip support ticket indicator (`recorded_at = after_completion`, absent from `holdout_inputs.csv`), single-feature ROC AUC = `0.6128`.
+- `support_ticket_flag`: Post-trip support ticket indicator (`recorded_at = after_completion`, absent from `holdout_inputs.csv`), single-feature ROC AUC = `0.6140`.
 
 These 4 columns are recorded in `confirmed_leakage` and must be permanently excluded from model features.
 
@@ -82,7 +82,7 @@ Collects the audit decisions into three groups:
 - `actual_trip_time_min` (Single-feature ROC AUC = `1.0000`)
 - `cancel_reason` (Single-feature ROC AUC = `1.0000`)
 - `driver_arrival_min` (Single-feature ROC AUC = `1.0000`)
-- `support_ticket_flag` (`recorded_at = after_completion` in `data_dictionary.md`, absent from `holdout_inputs.csv`, single-feature ROC AUC = `0.6128`)
+- `support_ticket_flag` (`recorded_at = after_completion` in `data_dictionary.md`, absent from `holdout_inputs.csv`, single-feature ROC AUC = `0.6140`)
 
 **Join keys (allowed for merging, not raw predictors)**
 - `customer_id`, `driver_id` (`recorded_at = at_request`, present in `holdout_inputs.csv`)
