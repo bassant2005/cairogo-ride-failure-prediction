@@ -155,7 +155,7 @@
 | **Local-k Research** | All | ⬜ TODO | `phase2/local-k` | Per `LOCAL_K_NOTES.md`; `local_k.*` block |
 | **Customer Segmentation** (K-Means) | All | ⬜ TODO | `phase2/segmentation` | k ∈ [2,10]; `segments.csv`; `segmentation.*` block |
 | **Model Benchmarking** | Mariam (A) & Bassant (C) | ✅ Done | `phase2/Main-models-training` | Populated `validation.*` (Logistic/HGB/MLP by Mariam, kNN by Bassant) |
-| **Holdout Predictions** (Task 3b) | Mariam (A) | 🔄 In Progress | `phase2/Main-models-training` | Generate `holdout_predictions.csv` & `self_reported_holdout_recall` |
+| **Holdout Predictions** (Task 3b) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | Generated `holdout_predictions.csv` (2,767 rows via `hgb`) & `self_reported_holdout_recall = 0.7828` |
 | **Reviews NLP** (Task 7) | All | ⬜ TODO | `phase2/reviews-nlp` | Naive Bayes vs SVM; `review_disagreements.*` |
 | **Recent Period Repair** (Task 6) | All | ⬜ TODO | `phase2/recent-fix` | Diagnose drift in `recent_labelled.csv`; `investigation.*` |
 | **Reproducible `predict.py`** (Task 8) | Mariam (A) | ⬜ TODO | `phase3/predict` | Per `PREDICT_CONTRACT.md`; includes zone fix |

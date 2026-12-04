@@ -101,4 +101,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [x] Phase 2.2 — Time-based train/val/holdout split strategy defined
 - [x] Phase 2 shared pipeline — `notebooks/07_feature_pipeline.ipynb` (all 23 features)
 - [x] Phase 2 Task 3 — `08_model_A_logreg` (Mariam), `08_model_B_hgb` (Mariam), `08_model_C_knn` (Bassant), `08_model_D_mlp` (Mariam)
-- [ ] Phase 2 Task 3b — Holdout predictions (`holdout_predictions.csv`) & validation recall estimate (in progress)
+- [x] Phase 2 Task 3b — Holdout predictions (`holdout_predictions.csv`, 2,767 rows via `hgb`) & validation recall estimate (`0.7828`) by Mariam (A)

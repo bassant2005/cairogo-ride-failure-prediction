@@ -19,3 +19,4 @@ Shared/exploratory notebooks that belong to a specific sub-task but don't occupy
 | `08_model_B_hgb.ipynb` | Phase 2.3 — Task 3 | Person A (Mariam) | HistGradientBoostingClassifier (`hgb`) with train CV tuning |
 | `08_model_C_knn.ipynb` | Phase 2.3 — Task 3 | Person C (Bassant) | kNN (`knn_fixed`) with train CV tuning & scaled vs unscaled comparison |
 | `08_model_D_mlp.ipynb` | Phase 2.3 — Task 3 | Person A (Mariam) | MLPClassifier (`nn`) with early stopping & scaled vs unscaled comparison |
+| `09_holdout_ranking_task3b.ipynb` | Phase 2.4 — Task 3b | Person A (Mariam) | Final model selection (`hgb`), `holdout_predictions.csv`, and `self_reported_holdout_recall` |
