@@ -152,8 +152,8 @@
 
 | Task | Owner | Status | Branch | Notes |
 |---|---|---|---|---|
-| **Local-k Research** | All | ⬜ TODO | `phase2/local-k` | Per `LOCAL_K_NOTES.md`; `local_k.*` block |
-| **Customer Segmentation** (K-Means) | All | ⬜ TODO | `phase2/segmentation` | k ∈ [2,10]; `segments.csv`; `segmentation.*` block |
+| **Local-k Research** | Rawda (D) | ✅ Done | `phase2/Pd-segmentation-local-k` | `src/local_k.py`, `11_local_k_task5.ipynb`, 5 forward splits, `claim = worse` (`+0.0587 ± 0.0229`), `validation.local_k` & `local_k.*` |
+| **Customer Segmentation** (K-Means) | Rawda (D) | ✅ Done | `phase2/Pd-segmentation-local-k` | `src/segmentation.py`, `10_customer_segmentation_task4.ipynb`, `k = 5`, `segments.csv` (5,397 rows), `segmentation.*` & `segment_interpretations.*` |
 | **Model Benchmarking** | Mariam (A) & Bassant (C) | ✅ Done | `phase2/Main-models-training` | Populated `validation.*` (Logistic/HGB/MLP by Mariam, kNN by Bassant) |
 | **Holdout Predictions** (Task 3b) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | Generated `holdout_predictions.csv` (2,767 rows via `hgb`) & `self_reported_holdout_recall = 0.7828` |
 | **Reviews NLP** (Task 7) | All | ⬜ TODO | `phase2/reviews-nlp` | Naive Bayes vs SVM; `review_disagreements.*` |
@@ -230,11 +230,11 @@
 
 | File / Folder | Required | Status |
 |---|---|---|
-| `results.json` | ✅ | 🔄 In Progress (Phase 1 complete: `join`, `shift`, `confounding`, `leakage`, `mnar`) |
-| `team_analysis.ipynb` | ⬜ TODO |
-| `holdout_predictions.csv` | ⬜ TODO |
-| `segments.csv` | ⬜ TODO |
-| `team.csv` | ⬜ TODO |
+| `results.json` | ✅ | 🔄 In Progress (Tasks 1–5 complete: audit, `mnar`, `validation.*`, `self_reported_holdout_recall`, `segmentation`, `segment_interpretations`, `local_k`) |
+| `team_analysis.ipynb` | ✅ | 🔄 In Progress (Sections 1–5 populated & executed; Sections 6–8 pending) |
+| `holdout_predictions.csv` | ✅ | ✅ Done (2,767 rows via `hgb`) |
+| `segments.csv` | ✅ | ✅ Done (5,397 customers, `k = 5` clusters) |
+| `team.csv` | ✅ | ✅ Done |
 | `predict.py` + model files | ⬜ TODO |
 | `README.md` | ✅ Done |
 | `decisions.csv` | ⬜ TODO |
