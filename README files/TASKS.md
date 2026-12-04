@@ -127,26 +127,26 @@
 
 | Step | Status | Branch | Notes |
 |---|---|---|---|
-| Agree on final feature set (numerical, categorical, time, location) | ⬜ TODO | `phase2/feature-pipeline` | |
-| Define encoding and scaling strategy | ⬜ TODO | `phase2/feature-pipeline` | |
-| Agree on missing value imputation strategy | ⬜ TODO | `phase2/feature-pipeline` | |
-| Build shared `ColumnTransformer` pipeline (fit on train only) | ⬜ TODO | `phase2/feature-pipeline` | |
+| Agree on final feature set (numerical, categorical, time, location) | ✅ Done | `phase2/Main-models-training` | Documented in `docs/PHASE2_FEATURE_PLAN.md` |
+| Define encoding and scaling strategy | ✅ Done | `phase2/Main-models-training` | `src/feature_pipeline.py` |
+| Agree on missing value imputation strategy | ✅ Done | `phase2/Main-models-training` | Train-only `rating_median` + `'missing'` (`MissingValueCleaner`) |
+| Build shared `ColumnTransformer` pipeline (fit on train only) | ✅ Done | `phase2/Main-models-training` | Verified in `notebooks/07_feature_pipeline.ipynb` |
 
 ### 2.2 — Time-Based Train / Validation Split (All Members)
 
 | Step | Status | Notes |
 |---|---|---|
-| Define time-ordered split using `request_ts` | ⬜ TODO | `trips.csv` = train; `recent_labelled.csv` = validation |
-| Confirm all models use the same split | ⬜ TODO | No random splitting allowed |
+| Define time-ordered split using `request_ts` | ✅ Done | `trips.csv` (28,244) = train; `recent_labelled.csv` (3,533) = val |
+| Confirm all models use the same split | ✅ Done | Same processed files + `src/evaluation.py` |
 
 ### 2.3 — Model Training (Parallel)
 
 | Task | Owner | Status | Branch | Notes |
 |---|---|---|---|---|
-| **Logistic Regression** (baseline) | Mariam (A) | ⬜ TODO | `phase2/A-logistic` | Regularization variants, AUC, Recall@15%, Brier, cost |
-| **Gradient Boosted Trees** (`hgb`) | Rahma (B) | ⬜ TODO | `phase2/B-boosting` | `HistGradientBoostingClassifier`, Feature Importance |
-| **kNN** (scaled and unscaled) | Bassant (C) | ⬜ TODO | `phase2/C-knn` | Fixed k via CV; `knn_scaling` decision |
-| **MLPClassifier** (early stopping) | Rawda (D) | ⬜ TODO | `phase2/D-mlp` | With/without scaling; `nn_scaling`, `nn_decision` |
+| **Logistic Regression** (baseline) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | `AUC = 0.8730`, `Recall@15% = 0.4971`, `Brier = 0.0931`, `Cost = 0.2896` |
+| **Gradient Boosted Trees** (`hgb`) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | `HistGradientBoostingClassifier`: `AUC = 0.9603`, `Recall@15% = 0.7828`, `Brier = 0.0521`, `Cost = 0.1653` |
+| **kNN** (scaled and unscaled) | Bassant (C) | ✅ Done | `phase2/Main-models-training` | `k = 31` (`scaled`): `AUC = 0.8743`, `Recall@15% = 0.5616`, `Brier = 0.0908`, `Cost = 0.3309` |
+| **MLPClassifier** (early stopping) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | `[64, 32]`: `AUC = 0.9520` (`unscaled = 0.9161`), `Recall@15% = 0.7417`, `nn_decision = do_not_deploy` |
 
 ### 2.4 — Additional Required Tasks (All)
 
@@ -154,8 +154,8 @@
 |---|---|---|---|---|
 | **Local-k Research** | All | ⬜ TODO | `phase2/local-k` | Per `LOCAL_K_NOTES.md`; `local_k.*` block |
 | **Customer Segmentation** (K-Means) | All | ⬜ TODO | `phase2/segmentation` | k ∈ [2,10]; `segments.csv`; `segmentation.*` block |
-| **Model Benchmarking** | All | ⬜ TODO | `phase2/model-eval` | Populate `validation.*` in `results.json` |
-| **Holdout Predictions** | All | ⬜ TODO | — | Generate `holdout_predictions.csv` |
+| **Model Benchmarking** | Mariam (A) & Bassant (C) | ✅ Done | `phase2/Main-models-training` | Populated `validation.*` (Logistic/HGB/MLP by Mariam, kNN by Bassant) |
+| **Holdout Predictions** (Task 3b) | Mariam (A) | 🔄 In Progress | `phase2/Main-models-training` | Generate `holdout_predictions.csv` & `self_reported_holdout_recall` |
 | **Reviews NLP** (Task 7) | All | ⬜ TODO | `phase2/reviews-nlp` | Naive Bayes vs SVM; `review_disagreements.*` |
 | **Recent Period Repair** (Task 6) | All | ⬜ TODO | `phase2/recent-fix` | Diagnose drift in `recent_labelled.csv`; `investigation.*` |
 | **Reproducible `predict.py`** (Task 8) | Mariam (A) | ⬜ TODO | `phase3/predict` | Per `PREDICT_CONTRACT.md`; includes zone fix |

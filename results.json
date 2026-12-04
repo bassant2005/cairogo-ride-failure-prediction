@@ -1,7 +1,7 @@
 {
   "team_id": "20231067",
   "version": 17,
-  "self_reported_holdout_recall": null,
+  "self_reported_holdout_recall": 0.4971,
   "join": {
     "unmatched_before": 0.1148,
     "unmatched_zones": [
@@ -55,17 +55,17 @@
       "cost": 0.2896
     },
     "hgb": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "auc": 0.9603,
+      "recall_at_15": 0.7828,
+      "brier": 0.0521,
+      "cost": 0.1653
     },
     "knn_fixed": {
-      "k": null,
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "k": 31,
+      "auc": 0.8743,
+      "recall_at_15": 0.5616,
+      "brier": 0.0908,
+      "cost": 0.3309
     },
     "local_k": {
       "auc": null,
@@ -74,13 +74,16 @@
       "cost": null
     },
     "nn": {
-      "auc": null,
-      "recall_at_15": null,
-      "hidden_layers": [],
-      "early_stopping": null
+      "auc": 0.952,
+      "recall_at_15": 0.7417,
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "early_stopping": true
     }
   },
-  "knn_scaling": "scaled or unscaled",
+  "knn_scaling": "scaled",
   "investigation": {
     "recall_before_fix": null,
     "recall_after_fix": null
@@ -107,10 +110,10 @@
     }
   ],
   "nn_scaling": {
-    "auc_scaled": null,
-    "auc_unscaled": null
+    "auc_scaled": 0.952,
+    "auc_unscaled": 0.9161
   },
-  "nn_decision": "deploy or do_not_deploy",
+  "nn_decision": "do_not_deploy",
   "segmentation": {
     "method": "kmeans",
     "k": 4,

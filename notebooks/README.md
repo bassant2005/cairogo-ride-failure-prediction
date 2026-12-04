@@ -14,3 +14,8 @@ Shared/exploratory notebooks that belong to a specific sub-task but don't occupy
 | `04_unit_shift_confounding.ipynb` | Phase 1 — Task 1b | Person B (Rahma) | Unit shift detection and confounding variable analysis |
 | `05_data_leakage_analysis.ipynb` | Phase 1 — Task 1c | Person C (Bassant) | Target leakage identification and single-feature AUC |
 | `06_data_cleaning.ipynb` | Phase 1.3 | All (shared pipeline) | Shared data cleaning pipeline — Sections 2–6 |
+| `07_feature_pipeline.ipynb` | Phase 2.1–2.2 | Shared / Person A (Mariam) | Joins, feature engineering, MNAR imputation, train-only freq encoding |
+| `08_model_A_logreg.ipynb` | Phase 2.3 — Task 3 | Person A (Mariam) | Logistic Regression baseline and regularization sweep |
+| `08_model_B_hgb.ipynb` | Phase 2.3 — Task 3 | Person A (Mariam) | HistGradientBoostingClassifier (`hgb`) with train CV tuning |
+| `08_model_C_knn.ipynb` | Phase 2.3 — Task 3 | Person C (Bassant) | kNN (`knn_fixed`) with train CV tuning & scaled vs unscaled comparison |
+| `08_model_D_mlp.ipynb` | Phase 2.3 — Task 3 | Person A (Mariam) | MLPClassifier (`nn`) with early stopping & scaled vs unscaled comparison |

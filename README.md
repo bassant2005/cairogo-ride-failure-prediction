@@ -89,15 +89,16 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Person | Name | Student ID | GitHub | Responsibilities |
 |---|---|---|---|---|
-| **Leader / D** | Rawda Raafat Ramadan | 20231067 | `rawdaraafat` | Missingness Analysis, MLPClassifier, Decision Evaluation, Dashboard Validation |
-| **A** | Mariam Ehab Hassan | 20231160 | `Marria-m` | Join Loss & Zone Mapping, Logistic Regression, Policy Implementation, FastAPI |
-| **B** | Rahma Bahgat | 20231056 | `RahmaBahgat` | Unit Shift & Confounding, Gradient Boosting, Policy Baselines, Docker |
-| **C** | Bassant Tarek | 20231037 | `bassant2005` | Leakage Analysis, kNN, Segment-informed Decisions, Dashboard |
+| **Leader / D** | Rawda Raafat Ramadan | 20231067 | `rawdaraafat` | Missingness Analysis, Decision Evaluation, Dashboard Validation |
+| **A** | Mariam Ehab Hassan | 20231160 | `Marria-m` | Join Loss & Zone Mapping, Phase 1/2 Repairs & Common Starters, Logistic Regression, HGB, MLPClassifier, Holdout Predictions (Task 3b), Policy Implementation, FastAPI |
+| **B** | Rahma Bahgat | 20231056 | `RahmaBahgat` | Unit Shift & Confounding, Policy Baselines, Docker |
+| **C** | Bassant Tarek | 20231037 | `bassant2005` | Leakage Analysis, kNN (`08_model_C_knn.ipynb`), Segment-informed Decisions, Dashboard |
 
 ## Project status
 - [x] Phase 0 — Repository, environment setup & dataset inspection
-- [x] Phase 1 — Data understanding and audit
-- [x] Phase 2.1 — Feature engineering plan agreed (docs/PHASE2_FEATURE_PLAN.md)
+- [x] Phase 1 — Data understanding, audit & repairs (Task 1 & Task 2)
+- [x] Phase 2.1 — Feature engineering plan agreed (`docs/PHASE2_FEATURE_PLAN.md`)
 - [x] Phase 2.2 — Time-based train/val/holdout split strategy defined
-- [x] Phase 2 shared pipeline — notebooks/07_feature_pipeline.ipynb (runs ✅, all 23 features)
-- [ ] Phase 2 models — 08_model_A_logreg / B_hgb / C_knn / D_mlp (pending)
+- [x] Phase 2 shared pipeline — `notebooks/07_feature_pipeline.ipynb` (all 23 features)
+- [x] Phase 2 Task 3 — `08_model_A_logreg` (Mariam), `08_model_B_hgb` (Mariam), `08_model_C_knn` (Bassant), `08_model_D_mlp` (Mariam)
+- [ ] Phase 2 Task 3b — Holdout predictions (`holdout_predictions.csv`) & validation recall estimate (in progress)

@@ -116,9 +116,9 @@ All joins are **left** so no rows are lost. Zone join uses `pickup_zone` only (d
 | Model | Person | Scaling | Encoding |
 |---|---|---|---|
 | Logistic Regression | Mariam (A) | `StandardScaler` on numerics | `OneHotEncoder(drop='first')` |
-| HistGradientBoosting | Rahma (B) | **None** (HGB handles internally) | `OrdinalEncoder` for cats |
+| HistGradientBoosting | Mariam (A) | **None** (HGB handles internally) | `OrdinalEncoder` for cats |
 | kNN | Bassant (C) | `StandardScaler` on numerics | `OneHotEncoder(drop='first')` |
-| MLPClassifier | Rawda (D) | `StandardScaler` on numerics | `OneHotEncoder(drop='first')` |
+| MLPClassifier | Mariam (A) | `StandardScaler` on numerics | `OneHotEncoder(drop='first')` |
 
 > Each person builds their own `Pipeline` / `ColumnTransformer` inside their model notebook. The **shared pipeline in 07** provides the clean, joined, feature-engineered DataFrame — not yet scaled/encoded.
 
@@ -130,9 +130,9 @@ All joins are **left** so no rows are lost. Zone join uses `pickup_zone` only (d
 
 | Set | File | Rows | Date range | Has target? |
 |---|---|---|---|---|
-| **Train** | `trips.csv` | 27,226 | 2026-05-01 → 2026-08-27 | ✅ `request_failed` |
-| **Validation** | `recent_labelled.csv` | 3,630 | 2026-08-28 → 2026-09-10 | ✅ `request_failed` |
-| **Holdout** | `holdout_inputs.csv` | 2,832 | 2026-09-11 → 2026-09-24 | ❌ predict only |
+| **Train** | `trips.csv` | 28,244 | 2026-05-01 → 2026-08-30 | ✅ `request_failed` |
+| **Validation** | `recent_labelled.csv` | 3,533 | 2026-08-31 → 2026-09-13 | ✅ `request_failed` |
+| **Holdout** | `holdout_inputs.csv` | 2,767 | 2026-09-14 → 2026-09-27 | ❌ predict only |
 
 > [!IMPORTANT]
 > Never call `train_test_split` on `trips.csv`. The split is temporal and pre-defined.
@@ -174,11 +174,11 @@ Each person must report these on the **validation set**:
 
 | Notebook | Owner | Purpose |
 |---|---|---|
-| `07_feature_pipeline.ipynb` | **Shared** | Joins, derive features, impute, save `X_train / y_train / X_val / y_val / X_holdout` |
+| `07_feature_pipeline.ipynb` | **Shared / Mariam (A)** | Joins, derive features, impute, save `X_train / y_train / X_val / y_val / X_holdout` |
 | `08_model_A_logreg.ipynb` | Mariam (A) | Logistic Regression — scale + OHE + train + eval |
-| `08_model_B_hgb.ipynb` | Rahma (B) | HistGradientBoosting — ordinal enc + train + eval |
+| `08_model_B_hgb.ipynb` | Mariam (A) | HistGradientBoosting — ordinal enc + train + eval |
 | `08_model_C_knn.ipynb` | Bassant (C) | kNN — scale + OHE + tune k + train + eval |
-| `08_model_D_mlp.ipynb` | Rawda (D) | MLPClassifier — scale + OHE + train + eval |
+| `08_model_D_mlp.ipynb` | Mariam (A) | MLPClassifier — scale + OHE + train + eval |
 
 ---
 
