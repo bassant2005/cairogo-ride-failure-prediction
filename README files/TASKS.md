@@ -156,7 +156,7 @@
 | **Customer Segmentation** (K-Means) | Rawda (D) | ✅ Done | `phase2/Pd-segmentation-local-k` | `src/segmentation.py`, `10_customer_segmentation_task4.ipynb`, `k = 5`, `segments.csv` (5,397 rows), `segmentation.*` & `segment_interpretations.*` |
 | **Model Benchmarking** | Mariam (A) & Bassant (C) | ✅ Done | `phase2/Main-models-training` | Populated `validation.*` (Logistic/HGB/MLP by Mariam, kNN by Bassant) |
 | **Holdout Predictions** (Task 3b) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | Generated `holdout_predictions.csv` (2,767 rows via `hgb`) & `self_reported_holdout_recall = 0.7828` |
-| **Reviews NLP** (Task 7) | All | ⬜ TODO | `phase2/reviews-nlp` | Naive Bayes vs SVM; `review_disagreements.*` |
+| **Reviews NLP** (Task 7) | Rahma (B) | ✅ Done | `phase2/Pb-reviews-nlp` | `src/reviews_nlp.py`, `12_reviews_nlp_task7.ipynb`, NB vs LinearSVC; `review_disagreements.*` populated |
 | **Recent Period Repair** (Task 6) | All | ⬜ TODO | `phase2/recent-fix` | Diagnose drift in `recent_labelled.csv`; `investigation.*` |
 | **Reproducible `predict.py`** (Task 8) | Rahma (B) | ✅ Done | `phase3/Pb-predict` | `predict.py`, `src/export_predict_artifacts.py`, `tests/test_predict.py` (re-export `.joblib` in Python 3.13 / `sklearn==1.8.0` before final ZIP) |
 
@@ -230,8 +230,8 @@
 
 | File / Folder | Required | Status |
 |---|---|---|
-| `results.json` | ✅ | 🔄 In Progress (Tasks 1–5 complete: audit, `mnar`, `validation.*`, `self_reported_holdout_recall`, `segmentation`, `segment_interpretations`, `local_k`) |
-| `team_analysis.ipynb` | ✅ | 🔄 In Progress (Sections 1–5 populated & executed; Sections 6–8 pending) |
+| `results.json` | ✅ | 🔄 In Progress (Tasks 1–5 & 7 complete: audit, `mnar`, `validation.*`, `self_reported_holdout_recall`, `segmentation`, `segment_interpretations`, `local_k`, `review_disagreements`) |
+| `team_analysis.ipynb` | ✅ | 🔄 In Progress (Sections 1–5 & 7 populated & executed; Sections 6 & 8 pending) |
 | `holdout_predictions.csv` | ✅ | ✅ Done (2,767 rows via `hgb`) |
 | `segments.csv` | ✅ | ✅ Done (5,397 customers, `k = 5` clusters) |
 | `team.csv` | ✅ | ✅ Done |

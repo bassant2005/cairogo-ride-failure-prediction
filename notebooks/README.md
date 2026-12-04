@@ -22,3 +22,4 @@ Shared/exploratory notebooks that belong to a specific sub-task but don't occupy
 | `09_holdout_ranking_task3b.ipynb` | Phase 2.4 — Task 3b | Person A (Mariam) | Final model selection (`hgb`), `holdout_predictions.csv`, and `self_reported_holdout_recall` |
 | `10_customer_segmentation_task4.ipynb` | Phase 2.4 — Task 4 | Person D (Rawda) | K-means customer segmentation (`k=5`), `k=2..10` sweep, stability ARI, `segments.csv` |
 | `11_local_k_task5.ipynb` | Phase 2.4 — Task 5 | Person D (Rawda) | Adaptive Local-k vs fixed-k over 5 forward-in-time resamples, zone diagnostics, and failure cases |
+| `12_reviews_nlp_task7.ipynb` | Phase 2.4 — Task 7 | Person B (Rahma) | Naive Bayes vs balanced LinearSVC on `reviews_labelled.csv` and 5 grounded disagreements |
