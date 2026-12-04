@@ -70,19 +70,14 @@ This exact block will be merged into the team's final `results.json`:
 {
   "mnar": {
     "weather_missing_share": 0.0453,
-    "weather_failure_rate_missing": 0.2166,
-    "weather_failure_rate_present": 0.1760,
-    "weather_diff": 0.0406,
-    "weather_interpretation": "informative",
-    "driver_rating_missing_share_drivers": 0.1760,
-    "driver_rating_missing_share_trips": 0.1099,
-    "driver_rating_failure_rate_missing": 0.2227,
-    "driver_rating_failure_rate_present": 0.1723,
-    "driver_rating_diff": 0.0504,
-    "driver_rating_interpretation": "informative"
+    "weather_missing_fail_diff": 0.0406,
+    "rating_missing_share": 0.1760,
+    "rating_missing_fail_diff": 0.0504,
+    "interpretation": "informative"
   }
 }
 ```
+*(Detailed breakdown: weather failure rate `0.2166` missing vs `0.1760` present; driver `rating_avg` missing in `17.60%` of drivers / `10.99%` of trips, failure rate `0.2227` missing vs `0.1723` present.)*
 
 ---
 

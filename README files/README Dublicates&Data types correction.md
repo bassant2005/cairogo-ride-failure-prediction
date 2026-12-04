@@ -15,7 +15,7 @@ Data validation was performed on all four CairoGo datasets: `trips`, `customers`
 ### 3. Referential Integrity Validation
 - All customer and driver references in the trips dataset were valid.
 - All pickup and drop-off zones matched the zones dataset.
-- `Shubra` and `Badr City` were confirmed as valid legacy zone names.
+- `Badr City`, `Dokki`, and `New Cairo` were identified as legacy `pickup_zone`/`dropoff_zone` names requiring mapping to `zones.csv` (`Badr City District`, `Dokki District`, `New Cairo District`). (`Shubra` is already a standard `zone_name`.)
 - No records required correction or removal.
 
 ### 4. Numerical Data Validation

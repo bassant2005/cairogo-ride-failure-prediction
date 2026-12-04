@@ -47,7 +47,7 @@
 | Full merge: trips + zones + customers + drivers | ✅ Done | `phase1/data-joins` | Shape `(28244, 29)` |
 | Export `data/processed/trips_cleaned.csv` | ✅ Done | `phase1/data-joins` | |
 | Audit report (`docs/TASK_1A_REPORT.md` + `.html`) | ✅ Done | `phase1/data-joins` | |
-| Reusable functions (`src/data_cleaning.py`) | ✅ Done | `phase1/data-joins` | `fix_zone_names`, `integrate_trips_data` |
+| Reusable functions (`src/data_corrections.py`) | ✅ Done | `phase1/data-joins` | `fix_zone_names`, `build_legacy_zone_mapping` |
 | Notebook (`notebooks/02_data_audit.ipynb`) | ✅ Done | `phase1/data-joins` | |
 
 **Results:**
@@ -76,7 +76,7 @@
 |---|---|---|---|
 | Identify all post-request columns (from `data_dictionary.md`) | ✅ Done | `phase1/C-leakage` | All 4 post-request columns identified |
 | Confirm which columns are unavailable at request time | ✅ Done | `phase1/C-leakage` | `actual_trip_time_min`, `cancel_reason`, `driver_arrival_min`, `support_ticket_flag` |
-| Compute single-feature AUC for each leaking column | ✅ Done | `phase1/C-leakage` | `1.0`, `1.0`, `1.0`, `0.6128` |
+| Compute single-feature AUC for each leaking column | ✅ Done | `phase1/C-leakage` | **Single-feature AUC:** `1.0`, `1.0`, `1.0`, `0.6140` |
 | Verify no valid request-time feature is mistakenly removed | ✅ Done | `phase1/C-leakage` | Verified against `data_dictionary.md` and `holdout_inputs.csv` |
 | Populate `leakage.columns_removed` and `leakage.single_feature_auc` in `results.json` | ✅ Done | `phase1/C-leakage` | Saved to `results.json` via `05_data_leakage_analysis.ipynb` |
 
@@ -114,7 +114,7 @@
 | Fix Audit Issues (`src/data_corrections.py` + Section 2) | Mariam (A) | ✅ Done | `phase1/A-data-corrections` | Zone mapping fix & audit corrections integrated |
 | Handle Missing Values (`src/missing_values.py` + Section 3a) | Rahma (B) | ✅ Done | `phase1/Pb-missing-values` | MNAR imputation & missingness flags + unit tests |
 | Unit Shift Repair & Confounder Prep (`src/unit_shift_cleaning.py` + Section 3b) | Rahma (B) | ✅ Done | `phase1/Pb-missing-values` | Train-only `est_fare` `/ 100.0` fix, temporal & zone confounders + unit tests |
-| Fix Data Types & Duplicates (`src/data_validation.py` + Section 4) | Bassant (C) | ✅ Done | `phase1/C-data-validation` | Datetime, numeric types, duplicate checks integrated in `src/data_validation.py` + `tests/test_data_validation.py` |
+| Fix Data Types & Duplicates (`src/data_type_duplicate.py` + Section 4) | Bassant (C) | ✅ Done | `phase1/C-data-validation` | Datetime, numeric types, duplicate checks integrated in `src/data_type_duplicate.py` + `tests/test_data_type_duplicate.py` |
 | Validate Target (`src/target_validation.py` + Section 5) | Rawda (D) | ✅ Done | `phase1/D-target-validation` | Binary 0/1 check & leakage exclusion integrated + `tests/test_target_validation.py` |
 | Final validation & export `trips_model_ready.csv` (Section 6) | All | ✅ Done | `phase1/data-cleaning` | Exported `trips_cleaned.csv` and `trips_model_ready.csv` |
 
@@ -207,10 +207,10 @@
 
 | Member | Memo File | Data Slice | Status |
 |---|---|---|---|
-| Mariam Ehab (A) — ID 20231160 | `memo_4.md` (1160 % 6 = 2 → check formula) | (1160 // 6) % 4 | ⬜ TODO |
-| Rahma Bahgat (B) — ID 20231056 | `memo_0.md` (1056 % 6 = 0) | (1056 // 6) % 4 | ⬜ TODO |
-| Bassant Tarek (C) — ID 20231037 | `memo_1.md` (1037 % 6 = 1) | (1037 // 6) % 4 | ⬜ TODO |
-| Rawda Raafat (D) — ID 20231067 | `memo_1.md` (1067 % 6 = 1) | (1067 // 6) % 4 | ⬜ TODO |
+| Mariam Ehab (A) — ID 20231160 | `memo_2.md` (1160 % 6 = 2) | 1 ((1160 // 6) % 4 = 1) | ⬜ TODO |
+| Rahma Bahgat (B) — ID 20231056 | `memo_0.md` (1056 % 6 = 0) | 0 ((1056 // 6) % 4 = 0) | ⬜ TODO |
+| Bassant Tarek (C) — ID 20231037 | `memo_5.md` (1037 % 6 = 5) | 0 ((1037 // 6) % 4 = 0) | ⬜ TODO |
+| Rawda Raafat (D) — ID 20231067 | `memo_5.md` (1067 % 6 = 5) | 1 ((1067 // 6) % 4 = 1) | ⬜ TODO |
 
 > Each member opens their own `memo_k.md`, extracts 3 numeric findings, identifies the flaw, and writes decision in `memo.yaml`. **No sharing.**
 

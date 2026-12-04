@@ -338,5 +338,34 @@ class TestMissingValuesIntegration(unittest.TestCase):
             self.fail(f"verify_missing raised AssertionError: {e}")
 
 
+class TestMissingValueCleanerUnit(unittest.TestCase):
+    """Unit tests for train-only MissingValueCleaner."""
+
+    def test_fit_transform_prevents_test_leakage_and_handles_single_row_nan(self):
+        from src.missing_values import MissingValueCleaner
+
+        train_df = pd.DataFrame({
+            "weather": ["clear", "clear", np.nan],
+            "rating_avg": [4.0, 4.4, np.nan],
+        })
+        test_single_row = pd.DataFrame({
+            "weather": [np.nan],
+            "rating_avg": [np.nan],
+        })
+
+        cleaner = MissingValueCleaner().fit(train_df)
+        out = cleaner.transform(test_single_row)
+        self.assertEqual(out["weather"].iloc[0], "missing")
+        self.assertEqual(out["weather_missing"].iloc[0], 1)
+        self.assertAlmostEqual(out["rating_avg"].iloc[0], 4.2)
+        self.assertEqual(out["rating_avg_missing"].iloc[0], 1)
+
+    def test_transform_before_fit_raises(self):
+        from src.missing_values import MissingValueCleaner
+
+        with self.assertRaises(ValueError):
+            MissingValueCleaner().transform(pd.DataFrame({"weather": ["clear"]}))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
