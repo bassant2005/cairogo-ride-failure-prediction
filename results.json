@@ -68,10 +68,10 @@
       "cost": 0.3309
     },
     "local_k": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "auc": 0.818,
+      "recall_at_15": 0.4462,
+      "brier": 0.1025,
+      "cost": 0.3807
     },
     "nn": {
       "auc": 0.952,
@@ -90,16 +90,34 @@
   },
   "local_k": {
     "k_selected_on": "train_only",
-    "n_resamples": null,
-    "delta_cost_mean": null,
-    "delta_cost_std": null,
-    "claim": "improves / no difference / worse",
-    "mean_k_by_zone_type": {},
-    "failure_case_trip_ids": [],
-    "failure_reasons": []
+    "n_resamples": 5,
+    "delta_cost_mean": 0.0587,
+    "delta_cost_std": 0.0229,
+    "claim": "worse",
+    "mean_k_by_zone_type": {
+      "airport": 13.6449,
+      "downtown": 10.14,
+      "midtown": 11.8679,
+      "new_city": 16.4057,
+      "suburb": 13.9364
+    },
+    "failure_case_trip_ids": [
+      128712,
+      128616,
+      128249
+    ],
+    "failure_reasons": [
+      "False negative (Abdeen downtown, 24.34 km, true=1): all 3 nearest training points had zero consensus labels [0.0, 0.0, 0.0] (k_i=[25, 7, 3]), yielding p_local=0.0000 < 0.2 while fixed k=25 predicted 0.4800.",
+      "False negative (Mohandessin midtown, 7.10 km, true=1): a single small-k neighbor (k_i=3, c_i=0.0) pulled the 3-point average down to p_local=0.1975 < 0.2 despite two k_i=25 neighbors at 0.296 (fixed k=25 predicted 0.2000).",
+      "False positive (Mohandessin midtown, 5.38 km, true=0): one noisy small-k neighbor (k_i=3, c_i=0.800) spiked the 3-point mean to p_local=0.3059 >= 0.2 whereas fixed k=25 smoothed it to 0.1200."
+    ]
   },
   "segment_interpretations": {
-    "0": "one sentence of at least 8 words with the numbers that justify it"
+    "0": "Infrequent Cash Daytime Riders (1,060 customers, 19.6%) average 2.37 trips with 91.5% cash payment, 4.2% night rides, 93.7 EGP mean fare, and a 19.3% failure rate.",
+    "1": "Frequent Daytime Commuters (1,915 customers, 35.5%) log the highest activity at 8.95 trips on average with 5.3% night rides, 58.1% cash usage, 95.5 EGP mean fare, and a 17.1% failure rate.",
+    "2": "Late-Night High-Risk Riders (778 customers, 14.4%) take 79.6% of their 4.02 average trips at night at a lower 82.2 EGP mean fare and suffer the highest failure rate at 25.8%.",
+    "3": "Occasional Digital Daytime Riders (1,100 customers, 20.4%) average 2.52 trips during daytime hours (4.8% night) with only 16.9% cash payment, 95.0 EGP mean fare, and a 15.1% failure rate.",
+    "4": "High-Value Long-Distance Digital Riders (544 customers, 10.1%) spend the highest mean fare at 190.6 EGP over 16.8 km trips (43.9% premium, 20.7% cash) with the lowest failure rate at 9.7%."
   },
   "review_disagreements": [
     {
@@ -116,7 +134,7 @@
   "nn_decision": "do_not_deploy",
   "segmentation": {
     "method": "kmeans",
-    "k": 4,
+    "k": 5,
     "features": [
       "log_trips",
       "mean_fare",
@@ -124,8 +142,8 @@
       "cash_share"
     ],
     "scaled": true,
-    "silhouette": 0.0,
-    "stability_ari": 0.0,
+    "silhouette": 0.3261,
+    "stability_ari": 0.9995,
     "stability_method": "mean ARI between 5 random seeds"
   },
   "decision": {

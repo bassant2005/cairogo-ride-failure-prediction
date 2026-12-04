@@ -89,7 +89,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Person | Name | Student ID | GitHub | Responsibilities |
 |---|---|---|---|---|
-| **Leader / D** | Rawda Raafat Ramadan | 20231067 | `rawdaraafat` | Missingness Analysis, Decision Evaluation, Dashboard Validation |
+| **Leader / D** | Rawda Raafat Ramadan | 20231067 | `rawdaraafat` | Missingness Analysis (Task 2), Target Validation (`src/target_validation.py`), Customer Segmentation (Task 4), Local-k Research (Task 5), Decision Evaluation, Dashboard Validation |
 | **A** | Mariam Ehab Hassan | 20231160 | `Marria-m` | Join Loss & Zone Mapping, Phase 1/2 Repairs & Common Starters, Logistic Regression, HGB, MLPClassifier, Holdout Predictions (Task 3b), Policy Implementation, FastAPI |
 | **B** | Rahma Bahgat | 20231056 | `RahmaBahgat` | Unit Shift & Confounding, Policy Baselines, Docker |
 | **C** | Bassant Tarek | 20231037 | `bassant2005` | Leakage Analysis, kNN (`08_model_C_knn.ipynb`), Segment-informed Decisions, Dashboard |
@@ -102,3 +102,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [x] Phase 2 shared pipeline — `notebooks/07_feature_pipeline.ipynb` (all 23 features)
 - [x] Phase 2 Task 3 — `08_model_A_logreg` (Mariam), `08_model_B_hgb` (Mariam), `08_model_C_knn` (Bassant), `08_model_D_mlp` (Mariam)
 - [x] Phase 2 Task 3b — Holdout predictions (`holdout_predictions.csv`, 2,767 rows via `hgb`) & validation recall estimate (`0.7828`) by Mariam (A)
+- [x] Phase 2 Task 4 — Customer Segmentation (`segments.csv`, `k = 5`, `silhouette = 0.3261`, `ARI = 0.9995`, `src/segmentation.py`, `10_customer_segmentation_task4.ipynb`) by Rawda (D)
+- [x] Phase 2 Task 5 — Simplified Local-k Research (`src/local_k.py`, `11_local_k_task5.ipynb`, 5 forward resamples, `claim = worse`, `AUC = 0.8180`) by Rawda (D)

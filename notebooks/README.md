@@ -20,3 +20,5 @@ Shared/exploratory notebooks that belong to a specific sub-task but don't occupy
 | `08_model_C_knn.ipynb` | Phase 2.3 — Task 3 | Person C (Bassant) | kNN (`knn_fixed`) with train CV tuning & scaled vs unscaled comparison |
 | `08_model_D_mlp.ipynb` | Phase 2.3 — Task 3 | Person A (Mariam) | MLPClassifier (`nn`) with early stopping & scaled vs unscaled comparison |
 | `09_holdout_ranking_task3b.ipynb` | Phase 2.4 — Task 3b | Person A (Mariam) | Final model selection (`hgb`), `holdout_predictions.csv`, and `self_reported_holdout_recall` |
+| `10_customer_segmentation_task4.ipynb` | Phase 2.4 — Task 4 | Person D (Rawda) | K-means customer segmentation (`k=5`), `k=2..10` sweep, stability ARI, `segments.csv` |
+| `11_local_k_task5.ipynb` | Phase 2.4 — Task 5 | Person D (Rawda) | Adaptive Local-k vs fixed-k over 5 forward-in-time resamples, zone diagnostics, and failure cases |

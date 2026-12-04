@@ -19,6 +19,8 @@
 | 2026-11-24 | Driver rating_avg handled via median imputation + missingness indicator flag (`rating_avg_is_missing`) | Task 2 Missingness Analysis: unrated drivers have +5.04% higher failure rate (informative / MNAR) | Team / Person D |
 | 2026-11-29 | `est_fare` unit shift repair (`/ 100.0`) calibrated on `trips.csv` only (`UnitShiftAndConfounderCleaner`) | Task 1b: starting `2026-08-31` (`recent_labelled.csv` & `holdout_inputs.csv`), `est_fare` switched from EGP to piasters (×100) | Team / Person B |
 | 2026-11-29 | Confounder controls (`hour`, `day_of_week`, `month`, `pickup_zone_type`, `pickup_has_metro`) attached in cleaning pipeline | Task 1d Simpson's Paradox (`global_slope = -0.1856`, `within_slope = +0.5067` by `pickup_zone_type`) & failure-risk confounders | Team / Person B |
+| 2026-12-04 | Task 4 K-means segmentation: `k = 5` on `['log_trips', 'mean_fare', 'night_share', 'cash_share']` (`StandardScaler`) | Highest silhouette (`0.3261`) among balanced `k in [3,10]` (`10.1%–35.5%` share), `5-seed ARI = 0.9995`, sharp failure-rate separation (`9.7%–25.8%`), no target leakage | Team / Person D |
+| 2026-12-04 | Task 5 Local-k research: `k_grid=[3,7,15,25]`, `m=15`, `r=3`, `manhattan` distance, 5 expanding forward resamples | Consistent with Task 3 `knn_fixed`; honest result `claim = "worse"` (`delta_cost_mean = +0.0587`, `std = 0.0229`, `> 2*std`), `new_city` has largest mean `k_i = 16.41` | Team / Person D |
 
 ---
 
