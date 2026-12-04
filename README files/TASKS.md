@@ -158,7 +158,7 @@
 | **Holdout Predictions** (Task 3b) | Mariam (A) | ✅ Done | `phase2/Main-models-training` | Generated `holdout_predictions.csv` (2,767 rows via `hgb`) & `self_reported_holdout_recall = 0.7828` |
 | **Reviews NLP** (Task 7) | Rahma (B) | ✅ Done | `phase2/Pb-reviews-nlp` | `src/reviews_nlp.py`, `12_reviews_nlp_task7.ipynb`, NB vs LinearSVC; `review_disagreements.*` populated |
 | **Recent Period Repair** (Task 6) | All | ⬜ TODO | `phase2/recent-fix` | Diagnose drift in `recent_labelled.csv`; `investigation.*` |
-| **Reproducible `predict.py`** (Task 8) | Mariam (A) | ⬜ TODO | `phase3/predict` | Per `PREDICT_CONTRACT.md`; includes zone fix |
+| **Reproducible `predict.py`** (Task 8) | Rahma (B) | ✅ Done | `phase3/Pb-predict` | `predict.py`, `src/export_predict_artifacts.py`, `tests/test_predict.py` (re-export `.joblib` in Python 3.13 / `sklearn==1.8.0` before final ZIP) |
 
 ---
 
@@ -235,7 +235,7 @@
 | `holdout_predictions.csv` | ✅ | ✅ Done (2,767 rows via `hgb`) |
 | `segments.csv` | ✅ | ✅ Done (5,397 customers, `k = 5` clusters) |
 | `team.csv` | ✅ | ✅ Done |
-| `predict.py` + model files | ⬜ TODO |
+| `predict.py` + model files | ✅ Done (`predict.py` + `export_predict_artifacts.py`; re-export `.joblib` in `sklearn==1.8.0` for ZIP) |
 | `README.md` | ✅ Done |
 | `decisions.csv` | ⬜ TODO |
 | `policy.py` | ⬜ TODO |

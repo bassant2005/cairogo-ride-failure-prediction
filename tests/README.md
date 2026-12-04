@@ -23,3 +23,4 @@ Run `python -m pytest tests -v` to verify all unit and integration suites.
 - `tests/test_segmentation.py` — Unit and integration tests for `src/segmentation.py` (Task 4, Rawda).
 - `tests/test_local_k.py` — Unit and integration tests for `src/local_k.py` (Task 5, Rawda).
 - `tests/test_reviews_nlp.py` — Unit and integration tests for `src/reviews_nlp.py` (Task 7, Rahma).
+- `tests/test_predict.py` — Contract, adversarial edge-case, and holdout reproducibility tests for `predict.py` (Task 8, Rahma).
