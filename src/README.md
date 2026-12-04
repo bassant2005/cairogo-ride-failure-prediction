@@ -12,3 +12,4 @@ Put reusable Python modules here. Keep exploratory work in `notebooks/`.
 - `evaluation.py` — Official ROC AUC, Recall@15%, Brier, and Cost metrics (Phase 2.3, Shared)
 - `segmentation.py` — Customer profile aggregation, K-means sweep, and ARI stability checks (Task 4, Rawda)
 - `local_k.py` — From-scratch adaptive Local-k classifier and forward-in-time resample evaluator (Task 5, Rawda)
+- `export_predict_artifacts.py` — Train-only HGB model and lightweight lookup exporter for `predict.py` (Task 8, Rahma)
