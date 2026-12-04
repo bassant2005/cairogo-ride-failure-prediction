@@ -121,10 +121,34 @@
   },
   "review_disagreements": [
     {
-      "review_id": null,
-      "nb_pred": "",
-      "svm_pred": "",
-      "why": ""
+      "review_id": "c8b13a1b6d",
+      "nb_pred": "Bad",
+      "svm_pred": "Very bad",
+      "why": "Naive Bayes removes English stop-words and evaluates unigrams ('judge', 'food') independently to predict Bad, whereas TF-IDF n-grams in LinearSVC preserve negation context ('no food'; '35', 'minutes', 'no food') and assign Very bad."
+    },
+    {
+      "review_id": "27a1e3d180",
+      "nb_pred": "Very good",
+      "svm_pred": "Excellent",
+      "why": "Naive Bayes removes English stop-words and evaluates unigrams ('burger', 'bbq', 'bad') independently to predict Very good, whereas TF-IDF n-grams in LinearSVC preserve negation context ('never'; 'awesome', 'the perfect', 'perfect') and assign Excellent."
+    },
+    {
+      "review_id": "313da64a3e",
+      "nb_pred": "Good",
+      "svm_pred": "Very bad",
+      "why": "In this 16-word mixed review, MultinomialNB sums bag-of-words counts ('big', 'nice', 'chicken') toward Good, while LinearSVC captures contrast cues ('location but') and sharp negative/nuanced phrases ('awful', 'yuck', 'was awful') to predict Very bad."
+    },
+    {
+      "review_id": "191f09aeef",
+      "nb_pred": "Very good",
+      "svm_pred": "Good",
+      "why": "Naive Bayes removes English stop-words and evaluates unigrams ('great', 'joint', 'ambiance') independently to predict Very good, whereas TF-IDF n-grams in LinearSVC preserve negation context ('good not', 'not great', 'not much'; 'not great', 'ok', 'not') and assign Good."
+    },
+    {
+      "review_id": "4ec6787e11",
+      "nb_pred": "Good",
+      "svm_pred": "Excellent",
+      "why": "In this 32-word mixed review, MultinomialNB sums bag-of-words counts ('stars', 'scared', 'space') toward Good, while LinearSVC captures contrast cues ('but thats') and sharp negative/nuanced phrases ('love', 'love this', 'in phoenix') to predict Excellent."
     }
   ],
   "nn_scaling": {

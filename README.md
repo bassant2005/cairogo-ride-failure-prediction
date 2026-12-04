@@ -91,7 +91,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 |---|---|---|---|---|
 | **Leader / D** | Rawda Raafat Ramadan | 20231067 | `rawdaraafat` | Missingness Analysis (Task 2), Target Validation (`src/target_validation.py`), Customer Segmentation (Task 4), Local-k Research (Task 5), Decision Evaluation, Dashboard Validation |
 | **A** | Mariam Ehab Hassan | 20231160 | `Marria-m` | Join Loss & Zone Mapping, Phase 1/2 Repairs & Common Starters, Logistic Regression, HGB, MLPClassifier, Holdout Predictions (Task 3b), Policy Implementation, FastAPI |
-| **B** | Rahma Bahgat | 20231056 | `RahmaBahgat` | Unit Shift & Confounding, Policy Baselines, Docker |
+| **B** | Rahma Bahgat | 20231056 | `RahmaBahgat` | Unit Shift & Confounding, Missing Values Cleaning, Reviews NLP (Task 7), `predict.py` (Task 8), Policy Baselines, Docker |
 | **C** | Bassant Tarek | 20231037 | `bassant2005` | Leakage Analysis, kNN (`08_model_C_knn.ipynb`), Segment-informed Decisions, Dashboard |
 
 ## Project status
@@ -104,3 +104,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [x] Phase 2 Task 3b — Holdout predictions (`holdout_predictions.csv`, 2,767 rows via `hgb`) & validation recall estimate (`0.7828`) by Mariam (A)
 - [x] Phase 2 Task 4 — Customer Segmentation (`segments.csv`, `k = 5`, `silhouette = 0.3261`, `ARI = 0.9995`, `src/segmentation.py`, `10_customer_segmentation_task4.ipynb`) by Rawda (D)
 - [x] Phase 2 Task 5 — Simplified Local-k Research (`src/local_k.py`, `11_local_k_task5.ipynb`, 5 forward resamples, `claim = worse`, `AUC = 0.8180`) by Rawda (D)
+- [x] Phase 2 Task 7 — Customer Reviews NLP (`src/reviews_nlp.py`, `12_reviews_nlp_task7.ipynb`, MultinomialNB vs balanced LinearSVC, 5 grounded disagreements) by Rahma (B)
