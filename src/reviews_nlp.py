@@ -77,21 +77,27 @@ NEGATION_TOKENS: Tuple[str, ...] = NEGATION_ONLY_TOKENS + CONTRAST_TOKENS
 
 
 def find_reviews_path(root: Optional[Path] = None) -> Path:
-    """Locate `reviews_labelled.csv` relative to the repository root."""
-    if root is None:
-        cwd = Path.cwd().resolve()
-        root = cwd if (cwd / "data").exists() else cwd.parent
+    """Locate `reviews_labelled.csv` relative to the project root."""
+    repo_root = Path(__file__).resolve().parent.parent
+    cwd = Path.cwd().resolve()
+    base_roots = []
+    for candidate_root in [root, repo_root, cwd, cwd.parent]:
+        if candidate_root is not None:
+            resolved = Path(candidate_root).resolve()
+            if resolved not in base_roots:
+                base_roots.append(resolved)
 
-    candidates = [
-        root / "data" / "raw" / "common" / "reviews" / "reviews_labelled.csv",
-        root / "CairoGo_common" / "reviews" / "reviews_labelled.csv",
-        root / "reviews" / "reviews_labelled.csv",
-    ]
+    rel_paths = (
+        Path("data") / "raw" / "common" / "reviews" / "reviews_labelled.csv",
+        Path("CairoGo_common") / "reviews" / "reviews_labelled.csv",
+        Path("reviews") / "reviews_labelled.csv",
+    )
+    candidates = [base / rel for base in base_roots for rel in rel_paths]
     for path in candidates:
         if path.exists():
             return path
     raise FileNotFoundError(
-        f"Could not locate reviews_labelled.csv under {root}. Checked: {candidates}"
+        f"Could not locate reviews_labelled.csv. Checked: {candidates}"
     )
 
 
