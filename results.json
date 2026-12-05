@@ -172,18 +172,18 @@
   },
   "decision": {
     "rules_version": "V4",
-    "policy_name": "",
+    "policy_name": "proposed",
     "public_holdout": {
-      "n_requests": 0,
-      "capacity": 0,
-      "budget": 0,
-      "n_actions": 0,
-      "total_cost": 0,
+      "n_requests": 2767,
+      "capacity": 415,
+      "budget": 8301.0,
+      "n_actions": 415,
+      "total_cost": 2075,
       "est_benefit": {
-        "no_action": 0,
-        "top_risk_contact": 0,
-        "cost_aware": 0,
-        "proposed": 0
+        "no_action": 0.0,
+        "top_risk_contact": 3388.87804,
+        "cost_aware": 8466.811569,
+        "proposed": 3747.116385
       }
     },
     "segments_analysis": {
