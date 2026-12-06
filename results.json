@@ -187,19 +187,49 @@
       }
     },
     "segments_analysis": {
-      "validation": "",
-      "policy_without_segments_sim": 0,
-      "policy_with_segments_sim": 0,
-      "difference": 0,
-      "difference_std": 0,
+      "validation": "recent_labelled (history from trips.csv only)",
+      "policy_without_segments_sim": 3796.0,
+      "policy_with_segments_sim": 3749.5,
+      "difference": -46.5,
+      "difference_std": 79.7544,
       "claim": "no_difference",
-      "explanation": "",
+      "explanation": "On recent_labelled validation (n=3533) with history built strictly from trips.csv, replacing customer-specific completed-trip loss by cluster-average loss yields simulated benefit 3749.50 EGP vs 3796.00 EGP without segments (difference -46.50 EGP, bootstrap std 79.75 EGP across 1000 resamples); this lies within +/- 2 bootstrap standard deviations, showing no statistically significant improvement because exact completed_trips already captures customer value directly whereas coarse cluster averages blur individual priority.",
       "segment_table": [
         {
+          "cluster": -1,
+          "n_requests": 94,
+          "mean_est_loss": 51.4894,
+          "share_actioned": 0.0
+        },
+        {
           "cluster": 0,
-          "n_requests": 0,
-          "mean_est_loss": 0,
-          "share_actioned": 0
+          "n_requests": 315,
+          "mean_est_loss": 77.3333,
+          "share_actioned": 0.142857
+        },
+        {
+          "cluster": 1,
+          "n_requests": 1543,
+          "mean_est_loss": 142.3266,
+          "share_actioned": 0.178872
+        },
+        {
+          "cluster": 2,
+          "n_requests": 272,
+          "mean_est_loss": 91.0662,
+          "share_actioned": 0.161765
+        },
+        {
+          "cluster": 3,
+          "n_requests": 292,
+          "mean_est_loss": 80.4795,
+          "share_actioned": 0.099315
+        },
+        {
+          "cluster": 4,
+          "n_requests": 251,
+          "mean_est_loss": 124.4622,
+          "share_actioned": 0.083665
         }
       ]
     },
