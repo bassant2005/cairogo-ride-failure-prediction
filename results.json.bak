@@ -1,0 +1,226 @@
+{
+  "team_id": "20231067",
+  "version": 17,
+  "self_reported_holdout_recall": 0.7828,
+  "join": {
+    "unmatched_before": 0.1148,
+    "unmatched_zones": [
+      "Badr City",
+      "Dokki",
+      "New Cairo"
+    ],
+    "fix": "Replaced legacy zone names in pickup_zone and dropoff_zone using legacy_name to zone_name mapping from zones.csv"
+  },
+  "shift": {
+    "field": "est_fare",
+    "day_estimate": "2026-08-31",
+    "detail": {
+      "scale_factor": 100,
+      "description": "est_fare shifted from EGP to piasters (x100) starting 2026-08-31 in recent_labelled.csv and holdout_inputs.csv",
+      "baseline_fare_per_km_median": 9.3294,
+      "shifted_fare_per_km_median": 925.1841
+    }
+  },
+  "leakage": {
+    "columns_removed": [
+      "actual_trip_time_min",
+      "cancel_reason",
+      "driver_arrival_min",
+      "support_ticket_flag"
+    ],
+    "single_feature_auc": {
+      "actual_trip_time_min": 1.0,
+      "cancel_reason": 1.0,
+      "driver_arrival_min": 1.0,
+      "support_ticket_flag": 0.614
+    }
+  },
+  "mnar": {
+    "weather_missing_share": 0.0453,
+    "weather_missing_fail_diff": 0.0406,
+    "rating_missing_share": 0.176,
+    "rating_missing_fail_diff": 0.0504,
+    "interpretation": "informative"
+  },
+  "confounding": {
+    "global_slope": -0.1856,
+    "within_slope": 0.5067,
+    "confounder": "pickup_zone_type"
+  },
+  "validation": {
+    "logistic": {
+      "auc": 0.873,
+      "recall_at_15": 0.4971,
+      "brier": 0.0931,
+      "cost": 0.2896
+    },
+    "hgb": {
+      "auc": 0.9603,
+      "recall_at_15": 0.7828,
+      "brier": 0.0521,
+      "cost": 0.1653
+    },
+    "knn_fixed": {
+      "k": 31,
+      "auc": 0.8743,
+      "recall_at_15": 0.5616,
+      "brier": 0.0908,
+      "cost": 0.3309
+    },
+    "local_k": {
+      "auc": 0.818,
+      "recall_at_15": 0.4462,
+      "brier": 0.1025,
+      "cost": 0.3807
+    },
+    "nn": {
+      "auc": 0.952,
+      "recall_at_15": 0.7417,
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "early_stopping": true
+    }
+  },
+  "knn_scaling": "scaled",
+  "investigation": {
+    "recall_before_fix": 0.6908,
+    "recall_after_fix": 0.7828
+  },
+  "local_k": {
+    "k_selected_on": "train_only",
+    "n_resamples": 5,
+    "delta_cost_mean": 0.0587,
+    "delta_cost_std": 0.0229,
+    "claim": "worse",
+    "mean_k_by_zone_type": {
+      "airport": 13.6449,
+      "downtown": 10.14,
+      "midtown": 11.8679,
+      "new_city": 16.4057,
+      "suburb": 13.9364
+    },
+    "failure_case_trip_ids": [
+      128712,
+      128616,
+      128249
+    ],
+    "failure_reasons": [
+      "False negative (Abdeen downtown, 24.34 km, true=1): all 3 nearest training points had zero consensus labels [0.0, 0.0, 0.0] (k_i=[25, 7, 3]), yielding p_local=0.0000 < 0.2 while fixed k=25 predicted 0.4800.",
+      "False negative (Mohandessin midtown, 7.10 km, true=1): a single small-k neighbor (k_i=3, c_i=0.0) pulled the 3-point average down to p_local=0.1975 < 0.2 despite two k_i=25 neighbors at 0.296 (fixed k=25 predicted 0.2000).",
+      "False positive (Mohandessin midtown, 5.38 km, true=0): one noisy small-k neighbor (k_i=3, c_i=0.800) spiked the 3-point mean to p_local=0.3059 >= 0.2 whereas fixed k=25 smoothed it to 0.1200."
+    ]
+  },
+  "segment_interpretations": {
+    "0": "Infrequent Cash Daytime Riders (1,060 customers, 19.6%) average 2.37 trips with 91.5% cash payment, 4.2% night rides, 93.7 EGP mean fare, and a 19.3% failure rate.",
+    "1": "Frequent Daytime Commuters (1,915 customers, 35.5%) log the highest activity at 8.95 trips on average with 5.3% night rides, 58.1% cash usage, 95.5 EGP mean fare, and a 17.1% failure rate.",
+    "2": "Late-Night High-Risk Riders (778 customers, 14.4%) take 79.6% of their 4.02 average trips at night at a lower 82.2 EGP mean fare and suffer the highest failure rate at 25.8%.",
+    "3": "Occasional Digital Daytime Riders (1,100 customers, 20.4%) average 2.52 trips during daytime hours (4.8% night) with only 16.9% cash payment, 95.0 EGP mean fare, and a 15.1% failure rate.",
+    "4": "High-Value Long-Distance Digital Riders (544 customers, 10.1%) spend the highest mean fare at 190.6 EGP over 16.8 km trips (43.9% premium, 20.7% cash) with the lowest failure rate at 9.7%."
+  },
+  "review_disagreements": [
+    {
+      "review_id": "c8b13a1b6d",
+      "nb_pred": "Bad",
+      "svm_pred": "Very bad",
+      "why": "Naive Bayes removes English stop-words and evaluates unigrams ('judge', 'food') independently to predict Bad, whereas TF-IDF n-grams in LinearSVC preserve negation context ('no food'; '35', 'minutes', 'no food') and assign Very bad."
+    },
+    {
+      "review_id": "27a1e3d180",
+      "nb_pred": "Very good",
+      "svm_pred": "Excellent",
+      "why": "Naive Bayes removes English stop-words and evaluates unigrams ('burger', 'bbq', 'bad') independently to predict Very good, whereas TF-IDF n-grams in LinearSVC preserve negation context ('never'; 'awesome', 'the perfect', 'perfect') and assign Excellent."
+    },
+    {
+      "review_id": "313da64a3e",
+      "nb_pred": "Good",
+      "svm_pred": "Very bad",
+      "why": "In this 16-word mixed review, MultinomialNB sums bag-of-words counts ('big', 'nice', 'chicken') toward Good, while LinearSVC captures contrast cues ('location but') and sharp negative/nuanced phrases ('awful', 'yuck', 'was awful') to predict Very bad."
+    },
+    {
+      "review_id": "191f09aeef",
+      "nb_pred": "Very good",
+      "svm_pred": "Good",
+      "why": "Naive Bayes removes English stop-words and evaluates unigrams ('great', 'joint', 'ambiance') independently to predict Very good, whereas TF-IDF n-grams in LinearSVC preserve negation context ('good not', 'not great', 'not much'; 'not great', 'ok', 'not') and assign Good."
+    },
+    {
+      "review_id": "4ec6787e11",
+      "nb_pred": "Good",
+      "svm_pred": "Excellent",
+      "why": "In this 32-word mixed review, MultinomialNB sums bag-of-words counts ('stars', 'scared', 'space') toward Good, while LinearSVC captures contrast cues ('but thats') and sharp negative/nuanced phrases ('love', 'love this', 'in phoenix') to predict Excellent."
+    }
+  ],
+  "nn_scaling": {
+    "auc_scaled": 0.952,
+    "auc_unscaled": 0.9161
+  },
+  "nn_decision": "do_not_deploy",
+  "segmentation": {
+    "method": "kmeans",
+    "k": 5,
+    "features": [
+      "log_trips",
+      "mean_fare",
+      "night_share",
+      "cash_share"
+    ],
+    "scaled": true,
+    "silhouette": 0.3261,
+    "stability_ari": 0.9995,
+    "stability_method": "mean ARI between 5 random seeds"
+  },
+  "decision": {
+    "rules_version": "V4",
+    "policy_name": "",
+    "public_holdout": {
+      "n_requests": 0,
+      "capacity": 0,
+      "budget": 0,
+      "n_actions": 0,
+      "total_cost": 0,
+      "est_benefit": {
+        "no_action": 0,
+        "top_risk_contact": 0,
+        "cost_aware": 0,
+        "proposed": 0
+      }
+    },
+    "segments_analysis": {
+      "validation": "",
+      "policy_without_segments_sim": 0,
+      "policy_with_segments_sim": 0,
+      "difference": 0,
+      "difference_std": 0,
+      "claim": "no_difference",
+      "explanation": "",
+      "segment_table": [
+        {
+          "cluster": 0,
+          "n_requests": 0,
+          "mean_est_loss": 0,
+          "share_actioned": 0
+        }
+      ]
+    },
+    "calibration": {
+      "method": "",
+      "split": "",
+      "brier_before": 0,
+      "brier_after": 0
+    },
+    "uncertainty": {
+      "metric": "recall_at_15",
+      "point": 0,
+      "ci_low": 0,
+      "ci_high": 0,
+      "method": "bootstrap",
+      "n_resamples": 200
+    },
+    "error_by_group": {
+      "group": "pickup_zone_type",
+      "miss_rate": {},
+      "worst_group": ""
+    }
+  }
+}

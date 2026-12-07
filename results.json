@@ -172,55 +172,91 @@
   },
   "decision": {
     "rules_version": "V4",
-    "policy_name": "",
+    "policy_name": "proposed",
     "public_holdout": {
-      "n_requests": 0,
-      "capacity": 0,
-      "budget": 0,
-      "n_actions": 0,
-      "total_cost": 0,
+      "n_requests": 2767,
+      "capacity": 415,
+      "budget": 8301.0,
+      "n_actions": 415,
+      "total_cost": 2075,
       "est_benefit": {
-        "no_action": 0,
-        "top_risk_contact": 0,
-        "cost_aware": 0,
-        "proposed": 0
+        "no_action": 0.0,
+        "top_risk_contact": 3455.61202,
+        "cost_aware": 8616.761598,
+        "proposed": 3807.077425
       }
     },
     "segments_analysis": {
-      "validation": "",
-      "policy_without_segments_sim": 0,
-      "policy_with_segments_sim": 0,
-      "difference": 0,
-      "difference_std": 0,
+      "validation": "recent_labelled (history from trips.csv only)",
+      "policy_without_segments_sim": 3802.0,
+      "policy_with_segments_sim": 3781.0,
+      "difference": -21.0,
+      "difference_std": 68.9759,
       "claim": "no_difference",
-      "explanation": "",
+      "explanation": "On recent_labelled validation (n=3533) with history built strictly from trips.csv, replacing customer-specific completed-trip loss by cluster-average loss yields simulated benefit 3781.00 EGP vs 3802.00 EGP without segments (difference -21.00 EGP, bootstrap std 68.98 EGP across 1000 resamples); this lies within +/- 2 bootstrap standard deviations, showing no statistically significant improvement because exact completed_trips already captures customer value directly whereas coarse cluster averages blur individual priority.",
       "segment_table": [
         {
+          "cluster": -1,
+          "n_requests": 94,
+          "mean_est_loss": 51.4894,
+          "share_actioned": 0.0
+        },
+        {
           "cluster": 0,
-          "n_requests": 0,
-          "mean_est_loss": 0,
-          "share_actioned": 0
+          "n_requests": 315,
+          "mean_est_loss": 77.3333,
+          "share_actioned": 0.142857
+        },
+        {
+          "cluster": 1,
+          "n_requests": 1543,
+          "mean_est_loss": 142.3266,
+          "share_actioned": 0.178224
+        },
+        {
+          "cluster": 2,
+          "n_requests": 272,
+          "mean_est_loss": 91.0662,
+          "share_actioned": 0.165441
+        },
+        {
+          "cluster": 3,
+          "n_requests": 292,
+          "mean_est_loss": 80.4795,
+          "share_actioned": 0.09589
+        },
+        {
+          "cluster": 4,
+          "n_requests": 251,
+          "mean_est_loss": 124.4622,
+          "share_actioned": 0.087649
         }
       ]
     },
     "calibration": {
-      "method": "",
-      "split": "",
-      "brier_before": 0,
-      "brier_after": 0
+      "method": "platt_sigmoid",
+      "split": "recent_labelled chronological 50/50 (fit n=1766, eval n=1767)",
+      "brier_before": 0.052412,
+      "brier_after": 0.047071
     },
     "uncertainty": {
       "metric": "recall_at_15",
-      "point": 0,
-      "ci_low": 0,
-      "ci_high": 0,
+      "point": 0.78865,
+      "ci_low": 0.750465,
+      "ci_high": 0.823644,
       "method": "bootstrap",
-      "n_resamples": 200
+      "n_resamples": 1000
     },
     "error_by_group": {
       "group": "pickup_zone_type",
-      "miss_rate": {},
-      "worst_group": ""
+      "miss_rate": {
+        "airport": 0.019231,
+        "downtown": 0.179487,
+        "midtown": 0.078788,
+        "new_city": 0.71028,
+        "suburb": 0.036697
+      },
+      "worst_group": "new_city"
     }
   }
 }
