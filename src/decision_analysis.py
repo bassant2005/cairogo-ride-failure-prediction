@@ -21,6 +21,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+from sklearn.isotonic import IsotonicRegression
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import brier_score_loss
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -28,6 +31,8 @@ if str(ROOT) not in sys.path:
 
 import policy
 import predict
+from src.data_corrections import fix_zone_names
+from src.evaluation import recall_at_top_k
 from src.recent_investigation import find_pack_dir
 
 AT_REQUEST_COLS: Tuple[str, ...] = (
@@ -220,6 +225,24 @@ def _estimate_cluster_mean_losses(
     return {int(k): float(v) for k, v in cluster_means.items()}, fallback_loss
 
 
+def _score_recent_validation(pack: Path) -> Tuple[pd.DataFrame, pd.DataFrame, np.ndarray, np.ndarray]:
+    """Load `recent_labelled.csv` sorted chronologically and score with train-only `predict.py`."""
+    recent = pd.read_csv(pack / "recent_labelled.csv").reset_index(drop=True)
+    if "request_ts" in recent.columns:
+        recent["_ts"] = pd.to_datetime(recent["request_ts"], errors="coerce")
+        recent = recent.sort_values(["_ts", "trip_id"]).drop(columns=["_ts"]).reset_index(drop=True)
+
+    val_req = recent[list(AT_REQUEST_COLS)].copy()
+    y_val = recent["request_failed"].astype(int).to_numpy()
+    val_preds = predict.score_dataframe(val_req)
+    p_val = (
+        val_req[["trip_id"]]
+        .merge(val_preds, on="trip_id", how="left")["p_fail"]
+        .to_numpy(dtype=float)
+    )
+    return recent, val_req, y_val, p_val
+
+
 def run_segment_experiment(
     root: Path = ROOT,
     pack_dir: Optional[Path] = None,
@@ -232,19 +255,8 @@ def run_segment_experiment(
     """
     pack = find_pack_dir(root) if pack_dir is None else Path(pack_dir)
     trips = pd.read_csv(pack / "trips.csv")
-    recent = pd.read_csv(pack / "recent_labelled.csv").reset_index(drop=True)
     segments = pd.read_csv(root / "segments.csv")
-
-    val_req = recent[list(AT_REQUEST_COLS)].copy()
-    y_val = recent["request_failed"].astype(int).to_numpy()
-
-    # Score validation requests strictly using the train-only final model
-    val_preds = predict.score_dataframe(val_req)
-    p_val = (
-        val_req[["trip_id"]]
-        .merge(val_preds, on="trip_id", how="left")["p_fail"]
-        .to_numpy(dtype=float)
-    )
+    _, val_req, y_val, p_val = _score_recent_validation(pack)
 
     # Customer history built strictly from `trips.csv` so no recent outcomes leak
     trips_hist = build_trips_only_history(trips)
@@ -344,15 +356,118 @@ def build_holdout_segment_table(
     return table
 
 
+def run_probability_quality_checks(
+    root: Path = ROOT,
+    pack_dir: Optional[Path] = None,
+    n_resamples: int = 1000,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """
+    Check D: Evaluate validation probability quality strictly on `recent_labelled.csv`:
+    1. Calibration (chronological 50/50 split: fit on first half, evaluate Brier on second half)
+    2. Uncertainty (bootstrap CI on validation `recall_at_15`)
+    3. Error by group (miss rate outside top 15% per `pickup_zone_type`)
+    """
+    pack = find_pack_dir(root) if pack_dir is None else Path(pack_dir)
+    zones = pd.read_csv(pack / "zones.csv")
+    recent, _, y_val, p_val = _score_recent_validation(pack)
+
+    # 1. Calibration (chronological 50/50 split on recent_labelled)
+    mid = len(y_val) // 2
+    p_fit, y_fit = p_val[:mid], y_val[:mid]
+    p_eval, y_eval = p_val[mid:], y_val[mid:]
+    brier_before = float(brier_score_loss(y_eval, p_eval))
+
+    iso = IsotonicRegression(out_of_bounds="clip").fit(p_fit, y_fit)
+    p_iso = np.clip(iso.predict(p_eval), 0.0, 1.0)
+    brier_iso = float(brier_score_loss(y_eval, p_iso))
+
+    eps = 1e-6
+    logit_fit = np.log(np.clip(p_fit, eps, 1 - eps) / (1 - np.clip(p_fit, eps, 1 - eps))).reshape(-1, 1)
+    logit_eval = np.log(np.clip(p_eval, eps, 1 - eps) / (1 - np.clip(p_eval, eps, 1 - eps))).reshape(-1, 1)
+    platt = LogisticRegression(random_state=seed).fit(logit_fit, y_fit)
+    p_platt = platt.predict_proba(logit_eval)[:, 1]
+    brier_platt = float(brier_score_loss(y_eval, p_platt))
+
+    if brier_platt <= brier_iso:
+        cal_method, brier_after = "platt_sigmoid", brier_platt
+    else:
+        cal_method, brier_after = "isotonic", brier_iso
+
+    base_rate = float(y_val.mean())
+    base_brier = base_rate * (1.0 - base_rate)
+    val_brier = float(brier_score_loss(y_val, p_val))
+
+    calibration_payload = {
+        "method": cal_method,
+        "split": f"recent_labelled chronological 50/50 (fit n={mid}, eval n={len(y_eval)})",
+        "brier_before": round(brier_before, 6),
+        "brier_after": round(brier_after, 6),
+    }
+
+    # 2. Uncertainty: bootstrap CI for validation recall@15%
+    point_recall = float(recall_at_top_k(y_val, p_val, k=0.15))
+    rng = np.random.default_rng(seed)
+    n_val = len(y_val)
+    boot_recalls = np.empty(n_resamples, dtype=float)
+    for b in range(n_resamples):
+        idx = rng.integers(0, n_val, size=n_val)
+        boot_recalls[b] = float(recall_at_top_k(y_val[idx], p_val[idx], k=0.15))
+
+    uncertainty_payload = {
+        "metric": "recall_at_15",
+        "point": round(point_recall, 6),
+        "ci_low": round(float(np.percentile(boot_recalls, 2.5)), 6),
+        "ci_high": round(float(np.percentile(boot_recalls, 97.5)), 6),
+        "method": "bootstrap",
+        "n_resamples": int(n_resamples),
+    }
+
+    # 3. Error by group: miss rate (failures outside top 15%) by pickup_zone_type
+    recent_fixed = fix_zone_names(recent, zones)
+    zone_map = zones[["zone_name", "zone_type"]].drop_duplicates("zone_name")
+    recent_fixed = recent_fixed.merge(
+        zone_map, left_on="pickup_zone", right_on="zone_name", how="left"
+    )
+    k_top = int(np.floor(0.15 * len(recent_fixed)))
+    top_idx = policy.order(p_val, recent_fixed["trip_id"].to_numpy())[:k_top]
+    flagged = np.zeros(len(recent_fixed), dtype=bool)
+    flagged[top_idx] = True
+
+    recent_fixed["_y"] = y_val
+    recent_fixed["_missed"] = ~flagged
+    miss_rate: Dict[str, float] = {}
+    for ztype in sorted(zones["zone_type"].dropna().unique()):
+        fail_grp = recent_fixed[(recent_fixed["zone_type"] == ztype) & (recent_fixed["_y"] == 1)]
+        miss_rate[str(ztype)] = round(float(fail_grp["_missed"].mean()), 6) if len(fail_grp) > 0 else 0.0
+
+    worst_group = max(miss_rate, key=lambda k: miss_rate[k])
+    error_by_group_payload = {
+        "group": "pickup_zone_type",
+        "miss_rate": miss_rate,
+        "worst_group": worst_group,
+    }
+
+    return {
+        "calibration": calibration_payload,
+        "uncertainty": uncertainty_payload,
+        "error_by_group": error_by_group_payload,
+        "validation_brier": round(val_brier, 6),
+        "base_rate_brier": round(base_brier, 6),
+        "brier_vs_base_ratio": round(val_brier / base_brier, 4),
+    }
+
+
 def run_task_cd(
     root: Path = ROOT,
     pack_dir: Optional[Path] = None,
     update_results: bool = True,
 ) -> Dict[str, Any]:
-    """Execute Task C (baselines) and Task D (segments + holdout table) and optionally save to results.json."""
+    """Execute Part 2 analyses (baselines, segments, calibration, uncertainty, group errors)."""
     baselines = compute_holdout_baselines(root=root, pack_dir=pack_dir)
     seg_exp = run_segment_experiment(root=root, pack_dir=pack_dir)
     seg_table = build_holdout_segment_table(root=root, pack_dir=pack_dir)
+    prob_quality = run_probability_quality_checks(root=root, pack_dir=pack_dir)
 
     segments_analysis_payload = {
         "validation": seg_exp["validation"],
@@ -380,19 +495,24 @@ def run_task_cd(
             "est_benefit": baselines["est_benefit"],
         }
         decision["segments_analysis"] = segments_analysis_payload
+        decision["calibration"] = prob_quality["calibration"]
+        decision["uncertainty"] = prob_quality["uncertainty"]
+        decision["error_by_group"] = prob_quality["error_by_group"]
         res_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
     return {
         "baselines": baselines,
         "segment_experiment": seg_exp,
         "segment_table": seg_table,
+        "probability_quality": prob_quality,
     }
 
 
 def print_task_cd_report(out: Dict[str, Any]) -> None:
-    """Print formatted Holdout Baselines and Segment Analysis report."""
+    """Print formatted Holdout Baselines, Segment Analysis, and Probability Quality report."""
     b = out["baselines"]
     s = out["segment_experiment"]
+    pq = out["probability_quality"]
 
     print("Public Holdout Four-Policy Comparison (simulated under DECISION_RULES.json V4):")
     print(pd.DataFrame(b["comparison_table"]).to_string(index=False))
@@ -411,6 +531,15 @@ def print_task_cd_report(out: Dict[str, Any]) -> None:
 
     print("\nPublic Holdout Segment Table:")
     print(pd.DataFrame(out["segment_table"]).to_string(index=False))
+
+    cal = pq["calibration"]
+    unc = pq["uncertainty"]
+    err = pq["error_by_group"]
+    print("\nValidation Probability Quality (recent_labelled only):")
+    print(f"  Calibration ({cal['method']} on {cal['split']}): brier_before={cal['brier_before']:.4f} -> brier_after={cal['brier_after']:.4f}")
+    print(f"  Full validation Brier={pq['validation_brier']:.4f} vs base-rate Brier={pq['base_rate_brier']:.4f} (ratio={pq['brier_vs_base_ratio']:.4f})")
+    print(f"  Uncertainty ({unc['metric']}, {unc['method']} n={unc['n_resamples']}): {unc['point']:.4f} [95% CI: {unc['ci_low']:.4f}, {unc['ci_high']:.4f}]")
+    print(f"  Error by {err['group']} (miss rate outside top 15%): {err['miss_rate']} | worst_group={err['worst_group']}")
 
 
 def run_and_report_task_cd(

@@ -234,23 +234,29 @@
       ]
     },
     "calibration": {
-      "method": "",
-      "split": "",
-      "brier_before": 0,
-      "brier_after": 0
+      "method": "platt_sigmoid",
+      "split": "recent_labelled chronological 50/50 (fit n=1766, eval n=1767)",
+      "brier_before": 0.052988,
+      "brier_after": 0.047739
     },
     "uncertainty": {
       "metric": "recall_at_15",
-      "point": 0,
-      "ci_low": 0,
-      "ci_high": 0,
+      "point": 0.782779,
+      "ci_low": 0.743529,
+      "ci_high": 0.817806,
       "method": "bootstrap",
-      "n_resamples": 200
+      "n_resamples": 1000
     },
     "error_by_group": {
       "group": "pickup_zone_type",
-      "miss_rate": {},
-      "worst_group": ""
+      "miss_rate": {
+        "airport": 0.019231,
+        "downtown": 0.179487,
+        "midtown": 0.084848,
+        "new_city": 0.738318,
+        "suburb": 0.027523
+      },
+      "worst_group": "new_city"
     }
   }
 }
