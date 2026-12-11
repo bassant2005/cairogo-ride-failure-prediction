@@ -38,7 +38,7 @@
   "mnar": {
     "weather_missing_share": 0.0453,
     "weather_missing_fail_diff": 0.0406,
-    "rating_missing_share": 0.176,
+    "rating_missing_share": 0.1099,
     "rating_missing_fail_diff": 0.0504,
     "interpretation": "informative"
   },
