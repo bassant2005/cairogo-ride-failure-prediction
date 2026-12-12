@@ -22,11 +22,11 @@ dec = pd.read_csv(rd("decisions.csv")) if os.path.exists(rd("decisions.csv")) el
 summ = json.load(open(rd("dashboard/summary.json"), encoding="utf-8")) if os.path.exists(rd("dashboard/summary.json")) else {}
 seg = pd.read_csv(rd("segments.csv")) if os.path.exists(rd("segments.csv")) else pd.DataFrame(columns=["customer_id", "cluster"])
 
-st.set_page_config(page_title="CairoGo Operations — Risk & Decisions", layout="wide")
-st.title("CairoGo Operations — Ride Failure Risk & Recommended Actions")
+st.set_page_config(page_title="CairoGo Operations (Risk & Decisions)", layout="wide")
+st.title("CairoGo Operations (Ride Failure Risk & Recommended Actions)")
 st.warning(
     "SIMULATED ESTIMATES ONLY: All money figures (est_loss, est_benefit, budget impact) are "
-    "estimates under published decision assumptions — simulated, not observed causal profit."
+    "estimates under published decision assumptions, simulated and not observed causal profit."
 )
 
 # Top KPI Summary
@@ -60,7 +60,7 @@ with col_left:
         st.caption(
             f"Final deployed model: **HistGradientBoosting (hgb)** | "
             f"Validation Recall@15% = **{res.get('self_reported_holdout_recall', 0):.4f}** | "
-            f"Platt calibration Brier: **{cal.get('brier_before', 0):.4f} → {cal.get('brier_after', 0):.4f}**"
+            f"Platt calibration Brier: **{cal.get('brier_before', 0):.4f} -> {cal.get('brier_after', 0):.4f}**"
         )
 
 with col_right:
@@ -136,7 +136,7 @@ worst_grp = err_grp.get("worst_group", "new_city")
 worst_miss = err_grp.get("miss_rate", {}).get(worst_grp, 0.71)
 st.success(
     f"Deploy the calibrated HGB model to prioritize all 415 capacity slots using CONTACT_CUSTOMER on the highest "
-    f"expected-benefit requests (+3,807.08 EGP simulated benefit at 2,075 EGP cost — beating top-risk contact by +351.47 EGP), "
+    f"expected-benefit requests (+3,807.08 EGP simulated benefit at 2,075 EGP cost, beating top-risk contact by +351.47 EGP), "
     f"test upgrading high-risk loyal riders (Cluster 1, mean loss 142.33 EGP) to REASSIGN_DRIVER / OFFER_INCENTIVE within the remaining "
     f"6,226 EGP budget headroom, and expand driver supply in '{worst_grp}' zones where the missed-failure rate is highest ({worst_miss:.1%})."
 )
