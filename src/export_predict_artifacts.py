@@ -36,6 +36,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.data_corrections import fix_zone_names
+from src.recent_investigation import find_pack_dir
 from src.feature_pipeline import (
     BINARY_COLS,
     CATEGORICAL_COLS,
@@ -52,15 +53,6 @@ from src.feature_pipeline import (
 from src.unit_shift_cleaning import UnitShiftAndConfounderCleaner
 
 RANDOM_STATE: int = 42
-
-
-def find_pack_dir(root: Path = ROOT) -> Path:
-    """Locate Pack v17 raw CSV directory."""
-    for name in ("CairoGo_pack_v17", "cairogo_pack"):
-        candidate = root / "data" / "raw" / name
-        if (candidate / "trips.csv").exists():
-            return candidate
-    raise FileNotFoundError(f"Could not locate Pack v17 CSV directory under {root / 'data' / 'raw'}")
 
 
 def build_and_export(root: Path = ROOT) -> Path:

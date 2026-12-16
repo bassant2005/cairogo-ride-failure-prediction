@@ -1,0 +1,11 @@
+student_id: "20231067"
+scenario: 5
+slice: 1
+e1: 0.5261
+e2: 0.6630
+e3: 0.0229
+flaw_code: F5
+flaw_explanation: "Accuracy hides the important cost of missed complaints. Naive Bayes has lower complaint recall than SVM, so it misses more genuinely negative reviews. Before deployment, compare complaint recall and false negatives, especially for very bad reviews."
+decision: reject
+conditions: []
+confidence: 95

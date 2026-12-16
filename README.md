@@ -105,3 +105,33 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [x] Phase 2 Task 4 — Customer Segmentation (`segments.csv`, `k = 5`, `silhouette = 0.3261`, `ARI = 0.9995`, `src/segmentation.py`, `10_customer_segmentation_task4.ipynb`) by Rawda (D)
 - [x] Phase 2 Task 5 — Simplified Local-k Research (`src/local_k.py`, `11_local_k_task5.ipynb`, 5 forward resamples, `claim = worse`, `AUC = 0.8180`) by Rawda (D)
 - [x] Phase 2 Task 7 — Customer Reviews NLP (`src/reviews_nlp.py`, `12_reviews_nlp_task7.ipynb`, MultinomialNB vs balanced LinearSVC, 5 grounded disagreements) by Rahma (B)
+- [x] Phase 2 Task 8 — Reproducible CLI `predict.py` & serialized artifacts under `models/` (`predict.py`, `src/export_predict_artifacts.py`) by Rahma (B)
+- [x] Part 2 — Decision layer (`build_history.py`, `customer_history.csv`, `policy.py`, `decisions.csv`, 4 baselines, segment experiment, calibration, uncertainty, zone-type error analysis, `results.json`)
+- [x] Part 3 — FastAPI service (`service/app.py`, `service/Dockerfile`) & Streamlit dashboard (`dashboard/app.py`, `dashboard/summary.json`)
+
+## Final model & policy
+
+- **Final model:** `hgb` (`HistGradientBoostingClassifier`, serialized at `models/final_model.joblib` with `models/predict_artifacts/` and executed via `predict.py`)
+  - Fair time-based validation metrics: `AUC = 0.9603`, `recall@15% = 0.7828`, `Brier = 0.0521`
+- **Final policy:** `proposed` (`policy.py` using `DECISION_RULES.json` V4 rules — greedy selection by `est_benefit / cost` subject to capacity `floor(0.15 * N)` and budget `3.0 * N` EGP)
+  - Public holdout (`N = 2,767`): `415` actions (`CONTACT_CUSTOMER`), total cost `2,075.00 EGP`, simulated `est_benefit = 3,807.08 EGP` (vs `no_action = 0.00`, `top_risk_contact = 3,455.61`, `cost_aware = 8,616.76` simulated on V4 holdout)
+  - Segment experiment on validation: `no_difference` (`3,781.00 EGP` with segments vs `3,802.00 EGP` without segments; difference `-21.00 EGP`, bootstrap std `68.98 EGP`)
+
+## Running the service & dashboard
+
+See [service/README_SERVICE.md](service/README_SERVICE.md) for full endpoint contracts and sample payloads.
+
+```bash
+# Run FastAPI locally
+uvicorn service.app:app --port 8000
+
+# Smoke-test /health and /predict against holdout_inputs.csv
+python service/test_request.py http://127.0.0.1:8000 <PATH_TO_PACK>/holdout_inputs.csv
+
+# Build and run with Docker (from repository root)
+docker build -f service/Dockerfile -t cairogo-team .
+docker run --rm -p 8000:8000 cairogo-team
+
+# Run Streamlit operations dashboard
+streamlit run dashboard/app.py
+```

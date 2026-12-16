@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -70,12 +71,14 @@ FILL_UNKNOWN_CAT_COLS: Tuple[str, ...] = (
 
 
 def find_pack_dir(root: Path = ROOT) -> Path:
-    """Locate the raw CairoGo dataset pack directory."""
-    candidates = [
+    """Locate the raw CairoGo dataset pack directory (env override or data/raw)."""
+    env_pack = os.environ.get("CAIROGO_PACK")
+    candidates = [Path(env_pack)] if env_pack else []
+    candidates.extend([
         root / "data" / "raw" / "CairoGo_pack_v17",
         root / "data" / "raw" / "cairogo_pack",
         root / "data" / "raw",
-    ]
+    ])
     for cand in candidates:
         if (cand / "trips.csv").exists() and (cand / "recent_labelled.csv").exists():
             return cand
