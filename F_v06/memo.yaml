@@ -1,0 +1,11 @@
+student_id: "20231056"
+scenario: 0
+slice: 0
+e1: -0.231
+e2: 0.457
+e3: 0.999
+flaw_code: F1
+flaw_explanation: "Pickup zone type confounds the overall distance-time relationship: the pooled slope is negative, while every sufficiently large zone subgroup has a positive slope. Stratify by zone and test long-trip ETAs before making a 15% promise."
+decision: reject
+conditions: []
+confidence: 95
