@@ -1,0 +1,14 @@
+student_id: "20231037"
+scenario: 5
+slice: 0
+
+e1: 0.526087
+e2: 0.663043
+e3: 0.022909
+
+flaw_code: F5
+flaw_explanation: "The director relies on overall accuracy, but complaint auto-reply requires detecting complaints. Naive Bayes misses 436 of 920 actual complaints, compared with 310 for SVM. The team should evaluate complaint recall and the cost of missed complaints before deployment."
+
+decision: reject
+conditions: []
+confidence: 95
