@@ -1,0 +1,11 @@
+student_id: "20231160"
+scenario: 2
+slice: 1
+e1: 0.9436
+e2: 0.8962
+e3: 0.0475
+flaw_code: F4
+flaw_explanation: "Random 3-fold CV on old trips gives 0.9436 AUC because it mixes time periods and assumes the data stays the same. When tested on recent_labelled without fixes, AUC drops to 0.8962 (-0.0475) mainly because est_fare shifted by 100x (piasters), zone names changed, and incentive rates were updated. We need to fix these schema/drift issues and run a time-based validation split before promising any numbers to the board"
+decision: reject
+conditions: []
+confidence: 90
